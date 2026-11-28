@@ -45,15 +45,11 @@ export interface Redirect301Item {
 }
 
 export interface SystemSettings {
-  // 1. Branding & Payment
+  // 1. Branding & Liên hệ
   site_name: string;
   hotline: string;
   support_email: string;
   working_hours: string;
-  vietqr_bank_code: string;
-  vietqr_account_number: string;
-  vietqr_account_name: string;
-  order_code_prefix?: string;
 
   // 2. Email bàn giao tự động
   email_sender_name?: string;

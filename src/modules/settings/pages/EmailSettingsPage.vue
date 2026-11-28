@@ -7,15 +7,15 @@
           Quản trị
         </router-link>
         <span>/</span>
-        <span class="font-medium text-[#1D2A2E]">Ngân hàng & Email</span>
+        <span class="font-medium text-[#1D2A2E]">Email bàn giao</span>
       </nav>
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="m-0 font-serif font-bold text-2xl sm:text-[30px] text-[#1D2A2E] leading-tight">
-            Cấu hình Ngân hàng & Email bàn giao
+            Cấu hình Email bàn giao
           </h1>
           <p class="m-0 mt-1 text-[14px] text-[#4C5A60]">
-            Thiết lập tài khoản ngân hàng nhận thanh toán VietQR và mẫu email bàn giao tài liệu tự động sau khi thanh toán.
+            Thiết lập mẫu email bàn giao tài liệu tự động gửi cho học viên sau khi thanh toán.
           </p>
         </div>
 
@@ -41,96 +41,8 @@
     </div>
 
     <!-- Content Sections -->
-    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-      <!-- 1. Ngân hàng nhận thanh toán (VietQR) -->
-      <section class="bg-white border border-[#E5E0D7] rounded-2xl p-5 sm:p-6 flex flex-col gap-5 shadow-sm">
-        <div class="border-b border-[#EFEBE4] pb-3">
-          <h2 class="m-0 text-[18px] font-semibold text-[#1D2A2E] flex items-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6E6E" stroke-width="2">
-              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>Tài khoản ngân hàng VietQR</span>
-          </h2>
-          <p class="m-0 text-[13px] text-[#4C5A60] mt-1">
-            Thông tin hiển thị trên mã QR động Napas 24/7 khi khách hàng bấm mua khóa học.
-          </p>
-        </div>
-
-        <div class="flex flex-col gap-4">
-          <label class="flex flex-col gap-1.5 font-medium text-[14px]">
-            Mã ngân hàng (Bank Code) *
-            <select
-              v-model="form.vietqr_bank_code"
-              class="h-11 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3 text-[15px] bg-white outline-none"
-            >
-              <option value="MBBANK">MBBank (Ngân hàng Quân Đội)</option>
-              <option value="VCB">Vietcombank</option>
-              <option value="TCB">Techcombank</option>
-              <option value="ACB">ACB</option>
-              <option value="VPB">VPBank</option>
-              <option value="TPB">TPBank</option>
-              <option value="BIDV">BIDV</option>
-              <option value="ICB">VietinBank</option>
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1.5 font-medium text-[14px]">
-            Số tài khoản nhận tiền *
-            <input
-              v-model="form.vietqr_account_number"
-              type="text"
-              required
-              placeholder="0399046519"
-              class="h-11 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] font-mono outline-none"
-            />
-          </label>
-
-          <label class="flex flex-col gap-1.5 font-medium text-[14px]">
-            Tên chủ tài khoản (In hoa không dấu) *
-            <input
-              v-model="form.vietqr_account_name"
-              type="text"
-              required
-              placeholder="HA VAN MANH"
-              class="h-11 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] uppercase font-mono outline-none"
-            />
-          </label>
-
-          <label class="flex flex-col gap-1.5 font-medium text-[14px]">
-            Tiền tố mã đơn hàng (Order Code Prefix) *
-            <input
-              v-model="form.order_code_prefix"
-              type="text"
-              maxlength="6"
-              placeholder="EN"
-              class="h-11 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] font-mono uppercase outline-none"
-            />
-            <span class="text-[12px] font-normal text-[#4C5A60]">
-              Ví dụ: "EN" sẽ sinh mã đơn: EN-1234. Học viên chuyển khoản với nội dung là mã này để hệ thống đối soát tự động.
-            </span>
-          </label>
-        </div>
-
-        <!-- QR Preview Card -->
-        <div class="mt-2 bg-[#FAF7F2] border border-[#E5E0D7] rounded-xl p-4 flex items-center gap-4">
-          <div class="w-16 h-16 bg-white border border-[#D8D2C7] rounded-lg flex items-center justify-center shrink-0">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0B6E6E" stroke-width="1.5">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-            </svg>
-          </div>
-          <div class="text-[13px] leading-snug">
-            <div class="font-bold text-[#1D2A2E]">{{ form.vietqr_bank_code }} · {{ form.vietqr_account_number }}</div>
-            <div class="text-[#4C5A60] font-mono uppercase">{{ form.vietqr_account_name }}</div>
-            <div class="text-xs text-[#0B6E6E] mt-1">Chuẩn VietQR QuickLink (Napas247)</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Email bàn giao tự động -->
+    <div v-else class="max-w-3xl">
+      <!-- Email bàn giao tự động -->
       <section class="bg-white border border-[#E5E0D7] rounded-2xl p-5 sm:p-6 flex flex-col gap-5 shadow-sm">
         <div class="border-b border-[#EFEBE4] pb-3">
           <h2 class="m-0 text-[18px] font-semibold text-[#1D2A2E] flex items-center gap-2">
@@ -141,7 +53,7 @@
             <span>Mẫu email gửi học viên</span>
           </h2>
           <p class="m-0 text-[13px] text-[#4C5A60] mt-1">
-            Email tự động gửi ngay sau khi tài khoản ngân hàng nhận tiền thành công.
+            Email tự động gửi ngay sau khi đơn hàng được xác nhận thanh toán thành công.
           </p>
         </div>
 
@@ -252,10 +164,6 @@ function showToast(msg: string) {
 }
 
 const form = reactive({
-  vietqr_bank_code: "MBBANK",
-  vietqr_account_number: "0399046519",
-  vietqr_account_name: "HA VAN MANH",
-  order_code_prefix: "EN",
   email_sender_name: "EngNest Support",
   email_sender_address: "hotro@engnest.vn",
   delivery_email_subject: "[EngNest] Khóa học {ten_khoa_hoc} của bạn đã sẵn sàng",
@@ -280,12 +188,8 @@ function sendTestEmail() {
 async function loadData() {
   isLoading.value = true;
   try {
-    const data: any = await settingsApi.getSettings();
+    const data = await settingsApi.getSettings();
     if (data) {
-      if (data.vietqr_bank_code) form.vietqr_bank_code = data.vietqr_bank_code;
-      if (data.vietqr_account_number) form.vietqr_account_number = data.vietqr_account_number;
-      if (data.vietqr_account_name) form.vietqr_account_name = data.vietqr_account_name;
-      if (data.order_code_prefix) form.order_code_prefix = data.order_code_prefix;
       if (data.email_sender_name) form.email_sender_name = data.email_sender_name;
       if (data.email_sender_address) form.email_sender_address = data.email_sender_address;
       if (data.delivery_email_subject) form.delivery_email_subject = data.delivery_email_subject;
@@ -302,16 +206,12 @@ async function saveSettings() {
   isSaving.value = true;
   try {
     await settingsApi.updateSettings({
-      vietqr_bank_code: form.vietqr_bank_code,
-      vietqr_account_number: form.vietqr_account_number,
-      vietqr_account_name: form.vietqr_account_name,
-      order_code_prefix: form.order_code_prefix,
       email_sender_name: form.email_sender_name,
       email_sender_address: form.email_sender_address,
       delivery_email_subject: form.delivery_email_subject,
       delivery_email_body: form.delivery_email_body,
     });
-    showToast("Đã lưu cấu hình Ngân hàng & Email thành công!");
+    showToast("Đã lưu cấu hình Email bàn giao thành công!");
   } catch (err) {
     console.error("Save settings error:", err);
     showToast("Không thể lưu cấu hình, vui lòng thử lại.");

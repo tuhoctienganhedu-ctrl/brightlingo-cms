@@ -17,12 +17,12 @@ export const settingsRoutes: RouteRecordRaw[] = [
         },
       },
       {
-        path: "bank-email",
-        alias: ["/email-templates", "/payment-email"],
-        name: "bank-email",
-        component: () => import("../pages/BankEmailPage.vue"),
+        path: "email",
+        alias: ["/settings/bank-email", "/email-templates", "/payment-email"],
+        name: "settings-email",
+        component: () => import("../pages/EmailSettingsPage.vue"),
         meta: {
-          title: "Ngân hàng & Email",
+          title: "Email bàn giao",
           requiresAuth: true,
         },
       },

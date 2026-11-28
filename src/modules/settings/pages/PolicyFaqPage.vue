@@ -202,20 +202,7 @@ interface FaqItem {
   answer: string;
 }
 
-const faqs = ref<FaqItem[]>([
-  {
-    question: "Mua một lần là được học mãi mãi hay theo tháng?",
-    answer: "Tất cả các khóa học và tài liệu số tại EngNest đều áp dụng hình thức mua một lần sở hữu trọn đời. Bạn hoàn toàn không phải trả thêm bất kỳ khoản phí gia hạn định kỳ nào.",
-  },
-  {
-    question: "Sau khi chuyển khoản bao lâu thì tôi nhận được tài liệu?",
-    answer: "Hệ thống đối soát tự động của ngân hàng ghi nhận trong vòng 1–3 phút. Sau khi thanh toán thành công, email chứa đường dẫn tải tài liệu và video sẽ được gửi ngay lập tức tới email bạn đã đăng ký.",
-  },
-  {
-    question: "Tôi không rành công nghệ thì có học được không?",
-    answer: "Toàn bộ tài liệu được sắp xếp khoa học trên Google Drive và website, bạn chỉ cần mở link trên máy tính, điện thoại hoặc máy tính bảng là có thể học và tải tài liệu về dễ dàng.",
-  },
-]);
+const faqs = ref<FaqItem[]>([]);
 
 const policyList = [
   {
@@ -264,10 +251,8 @@ function removeFaq(index: number) {
 async function loadData() {
   isLoading.value = true;
   try {
-    const data: any = await settingsApi.getSettings();
-    if (data && Array.isArray(data.faqs_list) && data.faqs_list.length > 0) {
-      faqs.value = data.faqs_list;
-    }
+    const data = await settingsApi.getSettings();
+    faqs.value = Array.isArray(data?.faqs_list) ? data.faqs_list : [];
   } catch (err) {
     console.error("Load faqs error:", err);
   } finally {

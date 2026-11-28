@@ -1,71 +1,6 @@
 import { apiService } from "@shared/services";
 import type { Course, CourseCategory } from "../types/course.types";
 
-const fallbackCourses: Course[] = [
-  {
-    id: "c1",
-    title: "Mẹ dạy con tiếng Anh tại nhà",
-    slug: "me-day-con-tieng-anh",
-    price: 399000,
-    originalPrice: 699000,
-    status: "PUBLISHED",
-    buyersCount: 38,
-    viewsCount: 3420,
-    isFeatured: true,
-    tagBadge: "32 video · 6 PDF · Audio",
-    duration: "9 giờ",
-    description: "Lộ trình 8 tuần, mỗi ngày 15 phút: bố mẹ – kể cả khi không giỏi tiếng Anh – vẫn tự tin trò chuyện tiếng Anh cùng con 4–10 tuổi.",
-    image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80",
-    resourceLink: "https://drive.google.com/drive/folders/tai-lieu-me-day-con-engnest",
-    seoTitle: "Mẹ dạy con tiếng Anh tại nhà – Video & PDF | EngNest",
-    seoDescription: "Lộ trình 8 tuần cho bố mẹ không giỏi tiếng Anh vẫn dạy con 4–10 tuổi. Mua 1 lần học trọn đời, thanh toán QR, nhận link qua email ngay.",
-    benefits: [
-      { id: "b1", title: "Nói tiếng Anh cùng con mỗi ngày", description: "" },
-      { id: "b2", title: "Phát âm đủ chuẩn để dạy con", description: "" },
-    ],
-    curriculum: {
-      summary: "32 video · 6 PDF · Audio",
-      sections: [
-        {
-          id: "s1",
-          title: "Phần 1 · Mẹ chuẩn bị: phát âm & 100 câu nền tảng",
-          lessons: [
-            { id: "l1", title: "Bài 1: Vì sao mẹ không cần giỏi vẫn dạy được con", type: "Video", duration: "12:40" },
-          ],
-        },
-        {
-          id: "s2",
-          title: "Phần 2 · Tiếng Anh trong sinh hoạt hằng ngày",
-          lessons: [
-            { id: "l2", title: "Bài 2: Chào buổi sáng & Đánh răng cùng bé", type: "Video", duration: "10:15" },
-          ],
-        },
-      ],
-    },
-    faqs: [
-      { question: "Con tôi 3 tuổi học được không?", answer: "Được bạn nhé, lộ trình áp dụng rất tốt từ 3-10 tuổi." },
-    ],
-  },
-  {
-    id: "c2",
-    title: "1.000 câu tiếng Anh mẹ nói với con mỗi ngày",
-    slug: "1000-cau-me-noi-voi-con",
-    price: 199000,
-    originalPrice: 399000,
-    status: "PUBLISHED",
-    buyersCount: 9,
-    viewsCount: 1180,
-    isFeatured: false,
-    tagBadge: "Ebook PDF & 100 Audio",
-    duration: "5 giờ",
-    description: "Bộ tuyển tập 1.000 câu giao tiếp thực chiến mẹ nói với bé từ sáng đến tối.",
-    image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80",
-    resourceLink: "https://drive.google.com/drive/folders/1000-cau-me-noi-con",
-    seoTitle: "1.000 câu tiếng Anh mẹ nói với con mỗi ngày | EngNest",
-    seoDescription: "Bộ tuyển tập 1.000 câu giao tiếp thực chiến chuẩn bản xứ.",
-  },
-];
-
 export const courseApi = {
   getCourses: async (params?: any): Promise<{ items: Course[]; total: number }> => {
     try {
@@ -96,10 +31,10 @@ export const courseApi = {
           total: data.total || data.items.length,
         };
       }
-      return { items: fallbackCourses, total: fallbackCourses.length };
+      return { items: [], total: 0 };
     } catch (error) {
-      console.warn("Unable to fetch courses from API, using fallback prototype data:", error);
-      return { items: fallbackCourses, total: fallbackCourses.length };
+      console.error("Unable to fetch courses from API:", error);
+      throw error;
     }
   },
 
@@ -118,10 +53,9 @@ export const courseApi = {
         duration: data.videoDemoDuration || data.duration || "9 giờ",
         isFeatured: Boolean(data.isFeatured ?? data.is_featured),
       };
-    } catch {
-      const found = fallbackCourses.find((c) => c.id === id || c.slug === id);
-      if (found) return found;
-      throw new Error("Course not found");
+    } catch (error) {
+      console.error("Unable to fetch course:", error);
+      throw error;
     }
   },
 

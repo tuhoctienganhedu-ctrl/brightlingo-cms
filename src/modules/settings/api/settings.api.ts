@@ -5,6 +5,12 @@ import type {
   BannerItemConfig,
   Redirect301Item,
 } from "../types/settings.types";
+import {
+  DEFAULT_FAQ_LIST,
+  DEFAULT_LANDING_CONTENT,
+  mergeHomepageSections,
+  mergeLandingContent,
+} from "../data/landing-content.defaults";
 
 export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
   {
@@ -18,33 +24,68 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     id: "hero",
     order: 2,
     name: "Banner chính (Hero)",
-    description: "Ảnh + tiêu đề + nút",
+    description: "Ảnh bìa Ebook + tiêu đề + nút CTA + quà tặng",
+    enabled: true,
+  },
+  {
+    id: "pain_causes",
+    order: 3,
+    name: "Nỗi đau & 3 nguyên nhân",
+    description: "6 nỗi đau người học, 3 nguyên nhân gốc rễ & trích dẫn",
+    enabled: true,
+  },
+  {
+    id: "connected_speech",
+    order: 4,
+    name: "Demo tiếng Anh thật",
+    description: "Tương tác so sánh sách giáo khoa và người bản xứ nói",
+    enabled: true,
+  },
+  {
+    id: "author_feedback",
+    order: 5,
+    name: "Tác giả & Phản hồi người đọc",
+    description: "Câu chuyện Trịnh Nhung & ảnh chụp tin nhắn học viên",
+    enabled: true,
+  },
+  {
+    id: "roadmap_audience",
+    order: 6,
+    name: "Lộ trình, Một ngày & Đối tượng",
+    description: "Lộ trình 3 giai đoạn, đường cong học tập, Sáng/Chiều/Tối",
+    enabled: true,
+  },
+  {
+    id: "book_content_gifts",
+    order: 7,
+    name: "12 chương, Đọc thử & Quà tặng",
+    description: "Mục lục 12 chương, đọc thử Chương 1, 2 quà tặng & trọn bộ",
     enabled: true,
   },
   {
     id: "courses",
-    order: 3,
-    name: "Khóa nổi bật & danh sách",
+    order: 8,
+    name: "Ebook & Khóa học nổi bật",
     description: "Lấy từ menu Khóa học",
     enabled: true,
   },
   {
     id: "how_to_buy",
-    order: 4,
-    name: "Mua hàng 3 bước",
-    description: "Nội dung cố định",
+    order: 9,
+    name: "Mua Ebook & Khóa học 3 bước",
+    description: "Hướng dẫn thanh toán VietQR tự động",
     enabled: true,
   },
   {
     id: "community",
-    order: 5,
-    name: "Cộng đồng Facebook",
-    description: "Ảnh, link nhóm, số thành viên",
+    order: 10,
+    name: "Cộng đồng cùng học",
+    description: "Ảnh, link nhóm Facebook, số thành viên",
     enabled: true,
   },
   {
     id: "blog",
-    order: 6,
+    order: 11,
     name: "Góc chia sẻ (Bài viết)",
     description: "Mở ở giai đoạn 2",
     enabled: false,
@@ -52,15 +93,15 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
   },
   {
     id: "faq",
-    order: 7,
+    order: 12,
     name: "Hỏi đáp & Chính sách",
     description: "Lấy từ menu Chính sách & Hỏi đáp",
     enabled: true,
   },
   {
     id: "consultation",
-    order: 8,
-    name: "Form tư vấn",
+    order: 13,
+    name: "CTA cuối & Form tư vấn",
     description: "Gửi về menu Yêu cầu tư vấn",
     enabled: true,
   },
@@ -79,12 +120,13 @@ export const DEFAULT_BANNERS: BannerItemConfig[] = [
     status: "active",
     desktopImage: "",
     mobileImage: "",
-    altText: "Học viên EngNest học tiếng Anh tại nhà",
-    title: "Tự học tiếng Anh tại nhà",
+    altText: "Bìa ebook Tôi tự học tiếng Anh của Trịnh Nhung",
+    title:
+      "Học tiếng Anh bao năm vẫn chưa dám mở miệng? – Không phải bạn thiếu năng khiếu.",
     subtitle:
-      "Khóa học dạng video, tài liệu PDF tiện lợi, dùng được ngay. Mua một lần, nhận link học qua email trong vài phút, học trọn đời – không cần tạo tài khoản.",
-    badgeText: "Tiếng Anh thực chiến cho người Việt",
-    ctaText: "Xem các khóa học",
+      "Chỉ là chưa ai chỉ bạn cách tự tạo ra môi trường tiếng Anh ngay trong ngày thường của mình. “Tôi tự học tiếng Anh” là lộ trình 6 tháng, mỗi ngày ít nhất 30 phút, của một người mẹ 3 con từng học một mình ở Việt Nam, khi xung quanh không có ai nói tiếng Anh.",
+    badgeText: "Ebook + 2 quà tặng + cộng đồng cùng học",
+    ctaText: "Nhận ebook + quà tặng · 199.000đ",
     ctaLink: "/#khoa-hoc-noi-bat",
     openInNewTab: false,
   },
@@ -102,9 +144,10 @@ export const DEFAULT_BANNERS: BannerItemConfig[] = [
     mobileImage: "",
     altText: "Đón Tết học tiếng Anh cùng con tại nhà",
     title: "Khai xuân học tiếng Anh – Ưu đãi đầu năm cho mẹ và bé",
-    subtitle: "Tặng thêm bộ thẻ từ vựng Tết song ngữ PDF khi đăng ký trong dịp Tết.",
+    subtitle:
+      "Tặng thêm bộ thẻ từ vựng Tết song ngữ PDF khi đăng ký trong dịp Tết.",
     badgeText: "Ưu đãi Tết",
-    ctaText: "Xem các khóa học",
+    ctaText: "Xem Ebook & Khóa học",
     ctaLink: "/#khoa-hoc-noi-bat",
     openInNewTab: false,
   },
@@ -122,8 +165,8 @@ export const DEFAULT_BANNERS: BannerItemConfig[] = [
     mobileImage: "",
     altText: "Thông báo khuyến mãi",
     title:
-      "Ưu đãi đặc biệt: Giảm tới 40% các khóa học tiếng Anh thực chiến — Nhận tài liệu qua Email ngay sau khi thanh toán QR!",
-    ctaText: "Xem khóa học",
+      "Ưu đãi đặc biệt: Nhận Ebook Tôi tự học tiếng Anh + 2 quà tặng kèm qua Email ngay sau khi thanh toán QR!",
+    ctaText: "Xem Ebook & Khóa học",
     ctaLink: "/#khoa-hoc-noi-bat",
     openInNewTab: false,
   },
@@ -141,7 +184,8 @@ export const DEFAULT_BANNERS: BannerItemConfig[] = [
     mobileImage: "",
     altText: "1.000 câu tiếng Anh mẹ nói với con mỗi ngày",
     title: "1.000 câu tiếng Anh giao tiếp & mẹ nói với con mỗi ngày",
-    subtitle: "Bộ mẫu câu kèm âm thanh chuẩn bản xứ, áp dụng ngay trong sinh hoạt hằng ngày.",
+    subtitle:
+      "Bộ mẫu câu kèm âm thanh chuẩn bản xứ, áp dụng ngay trong sinh hoạt hằng ngày.",
     ctaText: "Xem chi tiết khóa này",
     ctaLink: "/khoa-hoc/ngu-phap-1000-mau-cau-so",
     openInNewTab: false,
@@ -158,8 +202,12 @@ export const DEFAULT_BANNERS: BannerItemConfig[] = [
     status: "active",
     desktopImage: "",
     mobileImage: "",
-    altText: "Cộng đồng Dạy con tiếng Anh tự nhiên",
-    title: "Tham gia nhóm Dạy con tiếng Anh tự nhiên",
+    altText: "Cộng đồng cùng học Tôi tự học tiếng Anh",
+    badgeText: "Cộng đồng",
+    title:
+      "Phương pháp là tự học. Nhưng giữ được thói quen thì dễ hơn khi có người đi cùng.",
+    subtitle:
+      "Khi mua ebook, bạn được vào cộng đồng cùng học và thực hành các phương pháp trong sách. Bạn không phải đi qua đoạn đường cong còn phẳng một mình.",
     ctaText: "Tham gia nhóm Facebook",
     ctaLink: "https://facebook.com/groups/",
     openInNewTab: true,
@@ -177,8 +225,10 @@ export const DEFAULT_BANNERS: BannerItemConfig[] = [
     desktopImage: "",
     mobileImage: "",
     altText: "Phát âm chuẩn từ đầu cho người lớn",
-    title: "Phát âm chuẩn từ đầu cho người lớn – Tự tin nói chuẩn sau 30 ngày",
-    subtitle: "Video hướng dẫn khẩu hình chi tiết kèm bài tập luyện shadowing mỗi ngày.",
+    title:
+      "Phát âm chuẩn từ đầu cho người lớn – Tự tin nói chuẩn sau 30 ngày",
+    subtitle:
+      "Video hướng dẫn khẩu hình chi tiết kèm bài tập luyện shadowing mỗi ngày.",
     ctaText: "Tìm hiểu khóa phát âm",
     ctaLink: "/khoa-hoc/phat-am-chuan-my-shadowing",
     openInNewTab: false,
@@ -202,7 +252,7 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   zalo_url: "https://zalo.me/0989898989",
   fanpage_url: "https://facebook.com/engnest.vn",
   community_group_url: "https://facebook.com/groups/daycontienganhtunhien",
-  community_group_name: "Dạy con tiếng Anh tự nhiên",
+  community_group_name: "Cộng đồng Tự học tiếng Anh",
   community_members: "12.000+",
   youtube_tiktok_url: "",
   company_name: "Hộ kinh doanh Giáo dục EngNest",
@@ -210,12 +260,15 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   company_address: "Cầu Giấy, Hà Nội",
   homepage_sections: DEFAULT_HOMEPAGE_SECTIONS,
   banners: DEFAULT_BANNERS,
-  meta_title: "EngNest – Tiếng Anh online cho người lớn & mẹ dạy con",
+  landing_content: DEFAULT_LANDING_CONTENT,
+  faqs_list: DEFAULT_FAQ_LIST,
+  meta_title: "EngNest – Ebook & Khóa học tiếng Anh thực chiến",
   meta_description:
-    "Khóa học tiếng Anh dạng video & PDF, mua một lần học trọn đời. Không cần tài khoản – thanh toán QR, nhận tài liệu qua email trong vài phút.",
+    "Ebook và khóa học tiếng Anh dạng video & PDF, mua một lần học trọn đời. Không cần tài khoản – thanh toán QR, nhận tài liệu qua email trong vài phút.",
   og_image: "",
   favicon: "/logo-tab-1.png",
-  google_site_verification: '<meta name="google-site-verification" content="xxxxxxxx" />',
+  google_site_verification:
+    '<meta name="google-site-verification" content="xxxxxxxx" />',
   google_analytics_id: "",
   gtm_id: "",
   facebook_pixel_id: "",
@@ -236,34 +289,54 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   missing_seo_image_count: 0,
 };
 
+interface ApiResponseWrapper<T> {
+  data?: T;
+}
+
 export const settingsApi = {
   getSettings: async (): Promise<SystemSettings> => {
     try {
-      const res = await apiService.get<any>("/admin/settings");
-      const raw = res?.data || res || {};
+      const res = await apiService.get<ApiResponseWrapper<Partial<SystemSettings>> | Partial<SystemSettings>>("/admin/settings");
+      const candidate =
+        res && typeof res === "object" && "data" in res && res.data !== undefined
+          ? res.data
+          : res;
+      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+        return {
+          ...DEFAULT_SYSTEM_SETTINGS,
+          landing_content: mergeLandingContent(null),
+        };
+      }
+      const raw = candidate as Partial<SystemSettings>;
       return {
         ...DEFAULT_SYSTEM_SETTINGS,
         ...raw,
-        homepage_sections:
-          Array.isArray(raw.homepage_sections) && raw.homepage_sections.length > 0
-            ? raw.homepage_sections
-            : DEFAULT_HOMEPAGE_SECTIONS,
+        homepage_sections: mergeHomepageSections(
+          raw.homepage_sections,
+          DEFAULT_HOMEPAGE_SECTIONS,
+        ),
         banners:
           Array.isArray(raw.banners) && raw.banners.length > 0
             ? raw.banners
             : DEFAULT_BANNERS,
+        landing_content: mergeLandingContent(raw.landing_content),
         redirects_301: Array.isArray(raw.redirects_301)
           ? raw.redirects_301
           : DEFAULT_REDIRECTS_301,
       };
     } catch {
-      return { ...DEFAULT_SYSTEM_SETTINGS };
+      return {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        landing_content: mergeLandingContent(null),
+      };
     }
   },
 
-  updateSettings: async (data: Partial<SystemSettings>): Promise<SystemSettings> => {
-    const res = await apiService.put<any>("/admin/settings", data);
-    return (res?.data || res) as SystemSettings;
+  updateSettings: async (
+    data: Partial<SystemSettings>,
+  ): Promise<SystemSettings> => {
+    const res = await apiService.put<ApiResponseWrapper<SystemSettings> | SystemSettings>("/admin/settings", data);
+    return ("data" in res && res.data ? res.data : res) as SystemSettings;
   },
 
   regenerateSitemap: async (): Promise<{
@@ -273,17 +346,37 @@ export const settingsApi = {
     urls: Array<{ loc: string; lastmod: string; priority: string }>;
     xml: string;
   }> => {
-    const res = await apiService.post<any>("/admin/seo/regenerate-sitemap", {});
-    return res?.data || res;
+    const res = await apiService.post<
+      ApiResponseWrapper<{
+        success: boolean;
+        sitemap_last_generated: string;
+        sitemap_url_count: number;
+        urls: Array<{ loc: string; lastmod: string; priority: string }>;
+        xml: string;
+      }>
+    >("/admin/seo/regenerate-sitemap", {});
+    return (res?.data || res) as {
+      success: boolean;
+      sitemap_last_generated: string;
+      sitemap_url_count: number;
+      urls: Array<{ loc: string; lastmod: string; priority: string }>;
+      xml: string;
+    };
   },
 
   uploadImage: async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await apiService.post<any>("/upload/image", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-    const payload = res?.data || res;
+    const res = await apiService.post<ApiResponseWrapper<{ url?: string }> | { url?: string }>(
+      "/upload/image",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      },
+    );
+    const payload = ("data" in res && res.data ? res.data : res) as {
+      url?: string;
+    };
     return payload?.url || "";
   },
 };

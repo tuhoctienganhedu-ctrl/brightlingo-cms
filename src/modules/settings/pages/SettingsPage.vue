@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { settingsApi, DEFAULT_SYSTEM_SETTINGS } from "../api/settings.api";
+import { mergeLandingContent } from "../data/landing-content.defaults";
+import LandingContentEditor from "../components/LandingContentEditor.vue";
 import { getFrontendPageUrl } from "@/shared/utils";
 import type {
   SystemSettings,
@@ -9,6 +11,11 @@ import type {
   BannerPosition,
   BannerStatus,
 } from "../types/settings.types";
+import type { LandingContentConfig } from "../types/landing-content.types";
+
+type SettingsTabKey = "layout" | "landing";
+
+const activeTab = ref<SettingsTabKey>("layout");
 
 const loading = ref(true);
 const saving = ref(false);
@@ -37,6 +44,18 @@ const mobileInputRef = ref<HTMLInputElement | null>(null);
 const form = ref<SystemSettings>(
   JSON.parse(JSON.stringify(DEFAULT_SYSTEM_SETTINGS)),
 );
+
+const landingContentModel = computed<LandingContentConfig>({
+  get: () => {
+    if (!form.value.landing_content) {
+      form.value.landing_content = mergeLandingContent(null);
+    }
+    return form.value.landing_content;
+  },
+  set: (updatedContent) => {
+    form.value.landing_content = updatedContent;
+  },
+});
 
 const selectedBannerId = ref<string>(
   form.value.banners[0]?.id || "banner-hero-main",
@@ -277,6 +296,7 @@ const loadSettings = async () => {
   try {
     const data = await settingsApi.getSettings();
     form.value = JSON.parse(JSON.stringify(data));
+    form.value.landing_content = mergeLandingContent(form.value.landing_content);
     normalizeSectionOrders(form.value.homepage_sections);
     const firstBanner = form.value.banners[0];
     if (
@@ -372,6 +392,49 @@ onMounted(() => {
     </div>
 
     <template v-else>
+      <!-- Thanh 2 Tab chuyển đổi gọn gàng (Cách A) -->
+      <div
+        role="tablist"
+        aria-label="Phân nhóm cấu hình Giao diện & Nội dung"
+        class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-[12px] border border-[#E5E0D7] bg-[#FFFEFA] self-start"
+      >
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'layout'"
+          :class="[
+            'h-10 px-4 rounded-[9px] text-[13.5px] font-bold transition-colors cursor-pointer',
+            activeTab === 'layout'
+              ? 'bg-[#0B6E6E] text-white'
+              : 'text-[#4C5A60] hover:bg-[#FAF7F2] hover:text-[#1D2A2E]',
+          ]"
+          @click="activeTab = 'layout'"
+        >
+          Bố cục, Banner &amp; Liên kết
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'landing'"
+          :class="[
+            'h-10 px-4 rounded-[9px] text-[13.5px] font-bold transition-colors cursor-pointer',
+            activeTab === 'landing'
+              ? 'bg-[#0B6E6E] text-white'
+              : 'text-[#4C5A60] hover:bg-[#FAF7F2] hover:text-[#1D2A2E]',
+          ]"
+          @click="activeTab = 'landing'"
+        >
+          Nội dung Trang chủ (Ebook &amp; Landing)
+        </button>
+      </div>
+
+      <LandingContentEditor
+        v-if="activeTab === 'landing'"
+        v-model="landingContentModel"
+        @notify="notify"
+      />
+
+      <template v-else>
       <!-- Top Grid: 1. Thứ tự khối trên trang chủ & 2. Banner & ảnh theo vị trí -->
       <div class="grid grid-cols-1 xl:grid-cols-[440px_1fr] gap-[18px] items-start">
         <!-- 1. Thứ tự khối trên trang chủ -->
@@ -804,7 +867,33 @@ onMounted(() => {
             <input
               v-model="selectedBanner.ctaLink"
               type="text"
-              placeholder="/#khoa-hoc"
+              placeholder="/#khoa-hoc-noi-bat"
+              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
+            />
+          </div>
+        </div>
+
+        <!-- Row 2.5: Nhãn phụ (badgeText) | Mô tả ngắn (subtitle) -->
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-3.5 mt-3.5">
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
+              Nhãn phụ phía trên tiêu đề (badge)
+            </label>
+            <input
+              v-model="selectedBanner.badgeText"
+              type="text"
+              placeholder="Ebook + 2 quà tặng + cộng đồng cùng học"
+              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
+            />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
+              Mô tả ngắn (subtitle)
+            </label>
+            <textarea
+              v-model="selectedBanner.subtitle"
+              rows="2"
+              placeholder="Mô tả hiển thị dưới tiêu đề banner..."
               class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
             />
           </div>
@@ -1049,6 +1138,7 @@ onMounted(() => {
           </div>
         </div>
       </div>
+      </template>
     </template>
   </div>
 </template>

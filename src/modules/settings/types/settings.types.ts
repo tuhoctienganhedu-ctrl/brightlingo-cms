@@ -1,3 +1,5 @@
+import type { LandingContentConfig } from "./landing-content.types";
+
 export interface HomepageSectionConfig {
   id: string;
   order: number;
@@ -72,6 +74,7 @@ export interface SystemSettings {
   homepage_sections: HomepageSectionConfig[];
   banners: BannerItemConfig[];
   active_banners?: Record<string, BannerItemConfig | null>;
+  landing_content?: LandingContentConfig;
 
   // 5. SEO & Google
   meta_title: string;

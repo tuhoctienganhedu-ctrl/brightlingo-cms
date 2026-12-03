@@ -59,13 +59,22 @@
             </p>
           </div>
 
-          <button
-            type="button"
-            @click="addFaq"
-            class="h-9 px-3.5 rounded-lg border border-dashed border-[#0B6E6E] bg-[#E6F2F0] text-[#0B6E6E] hover:bg-[#d4ece8] text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-colors"
-          >
-            + Thêm câu hỏi mới
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="loadDefaultFaqs"
+              class="h-9 px-3.5 rounded-lg border border-[#D8D2C7] bg-white text-[#1D2A2E] hover:bg-[#FAF7F2] text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-colors"
+            >
+              Nạp 6 câu mặc định
+            </button>
+            <button
+              type="button"
+              @click="addFaq"
+              class="h-9 px-3.5 rounded-lg border border-dashed border-[#0B6E6E] bg-[#E6F2F0] text-[#0B6E6E] hover:bg-[#d4ece8] text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-colors"
+            >
+              + Thêm câu hỏi mới
+            </button>
+          </div>
         </div>
 
         <div v-if="faqs.length === 0" class="text-center py-8 text-[#4C5A60] text-sm">
@@ -178,6 +187,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { settingsApi } from "../api/settings.api";
+import { DEFAULT_FAQ_LIST } from "../data/landing-content.defaults";
 import { getFrontendPageUrl } from "@/shared/utils";
 
 const isLoading = ref(true);
@@ -244,6 +254,17 @@ function addFaq() {
   });
 }
 
+function loadDefaultFaqs() {
+  if (
+    faqs.value.length > 0 &&
+    !window.confirm("Thay danh sách hiện tại bằng 6 câu hỏi FAQ mặc định?")
+  ) {
+    return;
+  }
+  faqs.value = DEFAULT_FAQ_LIST.map((item) => ({ ...item }));
+  showToast("Đã nạp 6 câu hỏi FAQ mặc định. Nhấn Lưu để áp dụng.");
+}
+
 function removeFaq(index: number) {
   faqs.value.splice(index, 1);
 }
@@ -252,7 +273,10 @@ async function loadData() {
   isLoading.value = true;
   try {
     const data = await settingsApi.getSettings();
-    faqs.value = Array.isArray(data?.faqs_list) ? data.faqs_list : [];
+    faqs.value =
+      Array.isArray(data?.faqs_list) && data.faqs_list.length > 0
+        ? data.faqs_list
+        : DEFAULT_FAQ_LIST.map((item) => ({ ...item }));
   } catch (err) {
     console.error("Load faqs error:", err);
   } finally {

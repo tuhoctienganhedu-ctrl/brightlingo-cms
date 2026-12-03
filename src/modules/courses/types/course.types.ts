@@ -7,8 +7,17 @@ export interface CourseCategory {
   slug: string;
   description?: string;
   display_order?: number;
+  is_hidden?: boolean;
+  course_count?: number;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface CategoryPayload {
+  name: string;
+  slug: string;
+  description?: string;
+  display_order?: number;
 }
 
 export interface CourseBenefit {

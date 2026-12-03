@@ -1,5 +1,9 @@
 import { apiService } from "@shared/services";
-import type { Course, CourseCategory } from "../types/course.types";
+import type {
+  Course,
+  CourseCategory,
+  CategoryPayload,
+} from "../types/course.types";
 
 export const courseApi = {
   getCourses: async (params?: any): Promise<{ items: Course[]; total: number }> => {
@@ -79,23 +83,42 @@ export const courseApi = {
     return res.data;
   },
 
-  getCategories: async (): Promise<CourseCategory[]> => {
-    try {
-      const res = await apiService.get("/courses/categories");
-      return Array.isArray(res.data) ? res.data : (res.data?.items || []);
-    } catch {
-      return [
-        { id: "communication", name: "Giao tiếp thực tế", slug: "communication" },
-        { id: "business", name: "Tiếng Anh công sở", slug: "business" },
-        { id: "grammar-foundation", name: "Ngữ pháp & Nền tảng", slug: "grammar-foundation" },
-        { id: "kids", name: "Mẹ dạy con", slug: "kids" },
-      ];
-    }
+  getCategories: async (options?: {
+    includeHidden?: boolean;
+  }): Promise<CourseCategory[]> => {
+    const query = options?.includeHidden ? "?includeHidden=true" : "";
+    const res = await apiService.get(`/categories${query}`);
+    const payload = res.data?.data ?? res.data;
+    return Array.isArray(payload) ? payload : payload?.items || [];
   },
 
-  createCategory: async (data: { name: string; slug: string; description?: string }): Promise<CourseCategory> => {
+  createCategory: async (data: CategoryPayload): Promise<CourseCategory> => {
     const res = await apiService.post("/categories", data);
-    return res.data;
+    return res.data?.data ?? res.data;
+  },
+
+  updateCategory: async (
+    id: string,
+    data: CategoryPayload,
+  ): Promise<CourseCategory> => {
+    const res = await apiService.put(`/categories/${encodeURIComponent(id)}`, data);
+    return res.data?.data ?? res.data;
+  },
+
+  setCategoryVisibility: async (
+    id: string,
+    isHidden: boolean,
+  ): Promise<CourseCategory> => {
+    const res = await apiService.patch(
+      `/categories/${encodeURIComponent(id)}/visibility`,
+      { is_hidden: isHidden },
+    );
+    return res.data?.data ?? res.data;
+  },
+
+  deleteCategory: async (id: string): Promise<{ success: boolean; id: string }> => {
+    const res = await apiService.delete(`/categories/${encodeURIComponent(id)}`);
+    return res.data?.data ?? res.data;
   },
 
   uploadVideo: async (file: File): Promise<{ success: boolean; url: string; filename: string }> => {

@@ -166,6 +166,23 @@
             <span>Khóa học</span>
           </router-link>
 
+          <!-- Danh mục khóa học -->
+          <router-link
+            to="/courses/categories"
+            @click="isMobileMenuOpen = false"
+            :class="[
+              'flex items-center gap-3 h-[46px] px-3 rounded-[10px] transition-colors',
+              isActive('/courses/categories')
+                ? 'bg-[#0B6E6E] text-white font-semibold'
+                : 'text-[#D5DCDE] hover:bg-[#27373C] hover:text-white'
+            ]"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+              <path d="M4 6h16M4 12h16M4 18h10"></path>
+            </svg>
+            <span>Danh mục khóa học</span>
+          </router-link>
+
           <!-- Đơn hàng -->
           <router-link
             to="/orders"
@@ -434,8 +451,15 @@ function isActive(path: string): boolean {
   if (path === "/settings") {
     return route.path === "/settings" || route.path === "/banners";
   }
+  if (path === "/courses/categories") {
+    return route.path.startsWith("/courses/categories");
+  }
   if (path === "/courses") {
-    return route.path.startsWith("/courses");
+    return (
+      route.path === "/courses" ||
+      (route.path.startsWith("/courses/") &&
+        !route.path.startsWith("/courses/categories"))
+    );
   }
   return route.path === path || route.path.startsWith(path + "/");
 }

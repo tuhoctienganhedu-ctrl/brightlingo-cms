@@ -4,13 +4,13 @@
     <div class="flex flex-col gap-1">
       <nav aria-label="Đường dẫn" class="text-sm text-[#4C5A60] flex items-center gap-1.5">
         <router-link to="/courses" class="text-[#4C5A60] hover:text-[#0B6E6E] transition-colors">
-          Khóa học
+          Ebook &amp; Khóa học
         </router-link>
         <span>/</span>
         <span class="font-medium text-[#1D2A2E]">{{ isEdit ? 'Sửa' : 'Thêm mới' }}</span>
       </nav>
       <h1 class="m-0 font-serif font-bold text-2xl sm:text-[30px] text-[#1D2A2E] leading-tight">
-        {{ form.title || (isEdit ? 'Chỉnh sửa khóa học' : 'Thêm khóa học mới') }}
+        {{ form.title || (isEdit ? (form.productType === 'EBOOK' ? 'Chỉnh sửa Ebook' : 'Chỉnh sửa khóa học') : (form.productType === 'EBOOK' ? 'Thêm Ebook mới' : 'Thêm khóa học mới')) }}
       </h1>
     </div>
 
@@ -28,14 +28,76 @@
         <section class="bg-white border border-[#E5E0D7] rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-sm">
           <h2 class="m-0 text-[19px] font-semibold text-[#1D2A2E]">1. Thông tin cơ bản</h2>
 
+          <!-- Loại sản phẩm: Ebook (ưu tiên mặc định) hoặc Khóa học -->
+          <div class="flex flex-col gap-1.5">
+            <span class="font-medium text-[15px] text-[#1D2A2E]">Loại sản phẩm *</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Loại sản phẩm">
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="form.productType === 'EBOOK'"
+                @click="selectProductType('EBOOK')"
+                :class="[
+                  'text-left p-3.5 rounded-xl border-[1.5px] transition-all cursor-pointer flex items-start gap-3',
+                  form.productType === 'EBOOK'
+                    ? 'border-[#E8873A] bg-[#FFF8F0] shadow-xs'
+                    : 'border-[#D8D2C7] bg-white hover:bg-[#FAF7F2]'
+                ]"
+              >
+                <span
+                  :class="[
+                    'mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0',
+                    form.productType === 'EBOOK' ? 'border-[#E8873A]' : 'border-[#9AA4A8]'
+                  ]"
+                >
+                  <span v-if="form.productType === 'EBOOK'" class="w-2 h-2 rounded-full bg-[#E8873A]"></span>
+                </span>
+                <div>
+                  <div class="font-bold text-[15px] text-[#1D2A2E]">Ebook / Tài liệu số</div>
+                  <div class="text-[12.5px] text-[#4C5A60] mt-0.5">
+                    Sách PDF, bộ quà tặng &amp; tài liệu tải trọn đời (ưu tiên bán hiện tại)
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="form.productType === 'COURSE'"
+                @click="selectProductType('COURSE')"
+                :class="[
+                  'text-left p-3.5 rounded-xl border-[1.5px] transition-all cursor-pointer flex items-start gap-3',
+                  form.productType === 'COURSE'
+                    ? 'border-[#0B6E6E] bg-[#E6F2F0] shadow-xs'
+                    : 'border-[#D8D2C7] bg-white hover:bg-[#FAF7F2]'
+                ]"
+              >
+                <span
+                  :class="[
+                    'mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0',
+                    form.productType === 'COURSE' ? 'border-[#0B6E6E]' : 'border-[#9AA4A8]'
+                  ]"
+                >
+                  <span v-if="form.productType === 'COURSE'" class="w-2 h-2 rounded-full bg-[#0B6E6E]"></span>
+                </span>
+                <div>
+                  <div class="font-bold text-[15px] text-[#1D2A2E]">Khóa học</div>
+                  <div class="text-[12.5px] text-[#4C5A60] mt-0.5">
+                    Khóa học video bài giảng + PDF + Audio theo lộ trình
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
           <label class="flex flex-col gap-1.5 font-medium text-[15px]">
-            Tên khóa học *
+            {{ form.productType === 'EBOOK' ? 'Tên Ebook *' : 'Tên khóa học *' }}
             <input
               v-model="form.title"
               type="text"
               required
               @input="onTitleInput"
-              placeholder="VD: Mẹ dạy con tiếng Anh tại nhà"
+              :placeholder="form.productType === 'EBOOK' ? 'VD: Ebook “Tôi tự học tiếng Anh” + 2 Quà tặng' : 'VD: Mẹ dạy con tiếng Anh tại nhà'"
               class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[16px] outline-none transition-colors"
             />
           </label>
@@ -47,7 +109,7 @@
             </label>
             <div :class="['flex border-[1.5px] rounded-xl overflow-hidden transition-colors', slugError ? 'border-rose-500 focus-within:border-rose-600 bg-rose-50/20' : 'border-[#D8D2C7] focus-within:border-[#0B6E6E]']">
               <span class="flex items-center px-3 bg-[#FAF7F2] text-[#4C5A60] border-r border-[#E5E0D7] text-[15px] select-none whitespace-nowrap">
-                engnest.vn/khoa-hoc/
+                {{ frontendHostLabel }}/{{ productRouteSegment }}/
               </span>
               <input
                 id="slug"
@@ -55,7 +117,7 @@
                 type="text"
                 required
                 @input="() => { isManualSlug = true; slugError = ''; }"
-                placeholder="me-day-con-tieng-anh"
+                :placeholder="form.productType === 'EBOOK' ? 'toi-tu-hoc-tieng-anh' : 'me-day-con-tieng-anh'"
                 class="flex-1 min-w-0 h-[46px] border-0 px-3 text-[16px] outline-none"
               />
             </div>
@@ -75,7 +137,7 @@
                 v-model="form.categoryId"
                 class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3 text-[15px] bg-white outline-none transition-colors"
               >
-                <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+                <option v-for="cat in filteredCategories" :key="cat.id" :value="cat.id">
                   {{ cat.name }}
                 </option>
               </select>
@@ -87,18 +149,18 @@
               <input
                 v-model="form.tagBadge"
                 type="text"
-                placeholder="VD: 32 video · 6 PDF · Audio"
+                :placeholder="form.productType === 'EBOOK' ? 'VD: 12 chương · 171 trang · 2 Quà tặng' : 'VD: 32 video · 6 PDF · Audio'"
                 class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] outline-none transition-colors"
               />
             </label>
 
             <!-- Duration -->
             <label class="flex flex-col gap-1.5 font-medium text-[15px]">
-              Tổng thời lượng
+              {{ form.productType === 'EBOOK' ? 'Số trang / Quy cách' : 'Tổng thời lượng' }}
               <input
                 v-model="form.duration"
                 type="text"
-                placeholder="VD: 9 giờ"
+                :placeholder="form.productType === 'EBOOK' ? 'VD: 171 trang PDF' : 'VD: 9 giờ'"
                 class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] outline-none transition-colors"
               />
             </label>
@@ -159,7 +221,9 @@
             <!-- Cover image -->
             <div class="flex flex-col gap-1.5">
               <div class="flex justify-between items-center">
-                <span class="font-medium text-[15px]">Ảnh bìa khóa học (1200×800)</span>
+                <span class="font-medium text-[15px]">
+                  {{ form.productType === 'EBOOK' ? 'Ảnh bìa Ebook' : 'Ảnh bìa khóa học (1200×800)' }}
+                </span>
                 <button
                   type="button"
                   @click="triggerImageUpload"
@@ -281,7 +345,9 @@
 
           <!-- Lợi ích -->
           <div class="flex flex-col gap-2.5">
-            <span class="font-medium text-[15px]">Lợi ích (“Sau khóa học, bạn sẽ”)</span>
+            <span class="font-medium text-[15px]">
+              {{ form.productType === 'EBOOK' ? 'Lợi ích (“Bạn nhận được gì từ Ebook này?”)' : 'Lợi ích (“Sau khóa học, bạn sẽ”)' }}
+            </span>
             <div
               v-for="(benefit, bIndex) in benefits"
               :key="'benefit-' + bIndex"
@@ -396,7 +462,9 @@
 
           <!-- Câu hỏi thường gặp -->
           <div class="flex flex-col gap-3 border-t border-[#EFEBE4] pt-4">
-            <span class="font-medium text-[15px]">Câu hỏi thường gặp của khóa này</span>
+            <span class="font-medium text-[15px]">
+              {{ form.productType === 'EBOOK' ? 'Câu hỏi thường gặp của Ebook này' : 'Câu hỏi thường gặp của khóa này' }}
+            </span>
             <div
               v-for="(faq, fIndex) in faqs"
               :key="'faq-' + fIndex"
@@ -444,7 +512,7 @@
           </div>
 
           <label class="flex flex-col gap-1.5 font-medium text-[15px]">
-            Link Google Drive của khóa học *
+            {{ form.productType === 'EBOOK' ? 'Link tải Ebook & quà tặng (Google Drive / PDF) *' : 'Link Google Drive của khóa học *' }}
             <input
               v-model="form.resourceLink"
               type="url"
@@ -604,7 +672,7 @@
               <input
                 type="text"
                 readonly
-                :value="previewUrl"
+                :value="canonicalUrl"
                 class="h-12 border-[1.5px] border-[#E5E0D7] rounded-xl px-3.5 text-[14px] bg-[#FAF7F2] text-[#4C5A60] outline-none"
               />
               <span class="text-[13px] font-normal text-[#4C5A60]">Tự động theo slug – tránh trùng lặp nội dung.</span>
@@ -653,14 +721,11 @@
             </select>
           </label>
 
-          <label class="flex gap-2.5 items-center text-[15px] min-h-[40px] cursor-pointer">
-            <input
-              v-model="form.isFeatured"
-              type="checkbox"
-              class="w-5 h-5 accent-[#0B6E6E] cursor-pointer"
-            />
-            <span class="font-medium">Khóa nổi bật trên trang chủ</span>
-          </label>
+          <div class="rounded-xl bg-[#FAF7F2] border border-[#E5E0D7] px-3.5 py-2.5 text-[13px] text-[#4C5A60] leading-relaxed">
+            Loại đang chọn:
+            <strong :class="form.productType === 'EBOOK' ? 'text-[#B4531A]' : 'text-[#0B6E6E]'">{{ form.productType === 'EBOOK' ? 'Ebook / Tài liệu số' : 'Khóa học' }}</strong>.
+            Hệ thống tự đồng bộ đường dẫn <code class="font-mono text-[#0B6E6E]">/{{ productRouteSegment }}/{{ form.slug || '...' }}</code> và nhãn tại trang Thanh toán.
+          </div>
 
           <!-- Submit Button -->
           <button
@@ -702,7 +767,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
             </svg>
-            <span>Xóa khóa học này</span>
+            <span>{{ form.productType === 'EBOOK' ? 'Xóa Ebook này' : 'Xóa khóa học này' }}</span>
           </button>
 
           <span class="text-[13px] text-[#4C5A60] text-center pt-1">
@@ -715,13 +780,13 @@
           <h2 class="m-0 text-[17px] font-semibold text-[#1D2A2E]">Xem trước trên Google</h2>
           <div class="flex flex-col gap-1">
             <span class="text-[13px] text-[#1E7A47] break-all">
-              engnest.vn › khoa-hoc › {{ form.slug || 'slug-khoa-hoc' }}
+              {{ frontendHostLabel }} › {{ productRouteSegment }} › {{ form.slug || (form.productType === 'EBOOK' ? 'slug-ebook' : 'slug-khoa-hoc') }}
             </span>
             <span class="text-[18px] text-[#1A4FB5] font-normal line-clamp-2 leading-snug">
-              {{ form.seoTitle || form.title || 'Tiêu đề khóa học | EngNest' }}
+              {{ form.seoTitle || form.title || (form.productType === 'EBOOK' ? 'Tiêu đề Ebook | EngNest' : 'Tiêu đề khóa học | EngNest') }}
             </span>
             <span class="text-[14px] text-[#4C5A60] line-clamp-3 leading-relaxed">
-              {{ form.seoDescription || form.description || 'Lộ trình chi tiết, học trọn đời, thanh toán QR...' }}
+              {{ form.seoDescription || form.description || 'Lộ trình chi tiết, nhận tài liệu trọn đời, thanh toán QR...' }}
             </span>
           </div>
         </section>
@@ -735,12 +800,12 @@
                 v-if="form.image"
                 :src="form.image"
                 alt="OG"
-                class="w-full h-full object-cover"
+                :class="form.productType === 'EBOOK' ? 'w-full h-full object-contain p-2' : 'w-full h-full object-cover'"
               />
               <span v-else class="text-[13px] text-[#3E5A5C] font-semibold">[ẢNH SEO 1200×630]</span>
             </div>
             <div class="p-3 bg-[#F4F1EB] flex flex-col gap-0.5">
-              <span class="text-[11px] font-bold text-[#4C5A60] uppercase">engnest.vn</span>
+              <span class="text-[11px] font-bold text-[#4C5A60] uppercase">{{ frontendHostLabel }}</span>
               <span class="text-[15px] font-semibold text-[#1D2A2E] leading-snug line-clamp-2">
                 {{ form.seoTitle || form.title || 'Tiêu đề khóa học' }}
               </span>
@@ -911,9 +976,10 @@ function showToast(msg: string) {
   }, 2800);
 }
 
-// Form state
+// Form state (Mặc định ưu tiên EBOOK khi tạo mới)
 const form = reactive({
   id: "",
+  productType: "EBOOK" as "EBOOK" | "COURSE",
   title: "",
   slug: "",
   categoryId: "communication",
@@ -930,6 +996,53 @@ const form = reactive({
   seoTitle: "",
   seoDescription: "",
 });
+
+const defaultEbookSections: CourseSection[] = [
+  {
+    id: "eb-sec-1",
+    title: "Phần 1: Mục lục chính của Ebook",
+    lessons: [
+      { id: "eb-l-1", title: "Chương 1: Giới thiệu & Tư duy nền tảng", type: "PDF", duration: "PDF" },
+      { id: "eb-l-2", title: "Chương 2: Phương pháp thực hành hằng ngày", type: "PDF", duration: "PDF" },
+    ],
+  },
+  {
+    id: "eb-sec-2",
+    title: "Phần 2: Quà tặng & Tài liệu đi kèm",
+    lessons: [
+      { id: "eb-l-3", title: "Quà tặng kèm trọn đời (tải ngay sau khi thanh toán)", type: "PDF", duration: "Quà tặng" },
+    ],
+  },
+];
+
+const filteredCategories = computed(() => {
+  const targetType = form.productType;
+  const matched = categories.value.filter((cat) => {
+    const scope = String(cat.product_scope || "BOTH").toUpperCase();
+    return scope === "BOTH" || scope === targetType || cat.id === form.categoryId;
+  });
+  return matched.length > 0 ? matched : categories.value;
+});
+
+function selectProductType(nextType: "EBOOK" | "COURSE") {
+  const prevType = form.productType;
+  form.productType = nextType;
+  const validForType = categories.value.filter((cat) => {
+    const scope = String(cat.product_scope || "BOTH").toUpperCase();
+    return scope === "BOTH" || scope === nextType;
+  });
+  if (
+    validForType.length > 0 &&
+    !validForType.some((cat) => cat.id === form.categoryId)
+  ) {
+    form.categoryId = validForType[0]?.id || form.categoryId;
+  }
+  if (!isEdit.value && prevType !== nextType) {
+    sections.value = JSON.parse(
+      JSON.stringify(nextType === "EBOOK" ? defaultEbookSections : defaultCourseSections),
+    );
+  }
+}
 
 // Email delivery template
 const emailSubject = ref("[EngNest] Khóa học {ten_khoa_hoc} của bạn đã sẵn sàng");
@@ -1059,8 +1172,18 @@ const savingsAmount = computed(() => {
   return 0;
 });
 
+const productRouteSegment = computed(() =>
+  form.productType === "EBOOK" ? "ebook" : "khoa-hoc",
+);
+
+const frontendHostLabel = "engnest.vn";
+
+const canonicalUrl = computed(() => {
+  return `https://${frontendHostLabel}/${productRouteSegment.value}/${form.slug || ""}`;
+});
+
 const previewUrl = computed(() => {
-  return getFrontendPageUrl(`/khoa-hoc/${form.slug || ""}`);
+  return getFrontendPageUrl(`/${productRouteSegment.value}/${form.slug || ""}`);
 });
 
 function formatVND(val: number): string {
@@ -1073,7 +1196,7 @@ function onTitleInput() {
     form.slug = generateSlug(form.title);
   }
   if (!isManualSeoTitle.value) {
-    form.seoTitle = form.title ? `${form.title} | EngNest` : "";
+    form.seoTitle = form.title ? form.title : "";
   }
 }
 
@@ -1138,7 +1261,8 @@ const generatedSchemaJson = computed(() => {
 // Load Course Data for Editing
 async function loadCourse() {
   if (!isEdit.value) {
-    // Khởi tạo form rỗng mặc định ở trạng thái Nháp (Tasks H1, H3)
+    // Khởi tạo form rỗng mặc định ở trạng thái Nháp & ưu tiên EBOOK
+    form.productType = "EBOOK";
     form.title = "";
     form.slug = "";
     form.tagBadge = "";
@@ -1152,6 +1276,7 @@ async function loadCourse() {
     form.seoTitle = "";
     form.seoDescription = "";
     form.description = "";
+    sections.value = JSON.parse(JSON.stringify(defaultEbookSections));
     return;
   }
 
@@ -1162,6 +1287,10 @@ async function loadCourse() {
     isManualSeoTitle.value = true;
     if (data) {
       form.id = data.id;
+      form.productType =
+        String(data.productType || data.product_type || "COURSE").toUpperCase() === "EBOOK"
+          ? "EBOOK"
+          : "COURSE";
       form.title = data.title || data.name || "";
       form.slug = data.slug || "";
       form.categoryId = data.categoryId || data.category_id || "communication";
@@ -1230,7 +1359,7 @@ async function handleSave() {
   }
   const RESERVED_COURSE_SLUGS = new Set([
     "admin", "api", "checkout", "payment", "payments", "policies", "policy",
-    "chinh-sach", "khoa-hoc", "courses", "orders", "leads", "coupons", "auth",
+    "chinh-sach", "khoa-hoc", "ebook", "ebooks", "ebook-khoa-hoc", "courses", "orders", "leads", "coupons", "auth",
     "login", "register", "dang-ky", "dashboard", "settings", "danh-gia", "loi-ich",
     "giao-tai-lieu-so", "chinh-sach-thanh-toan", "chinh-sach-bao-mat", "dieu-khoan-su-dung",
     "uploads", "sitemap", "robots", "categories"
@@ -1275,13 +1404,14 @@ async function handleSave() {
       faqs: faqs.value,
     };
 
+    const productLabel = form.productType === "EBOOK" ? "Ebook" : "khóa học";
     if (isEdit.value) {
       await courseApi.updateCourse(courseId.value, payload);
       lastSavedText.value = `Lưu lần cuối: ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`;
-      showToast(`Đã lưu thay đổi khóa học "${form.title}" thành công!`);
+      showToast(`Đã lưu thay đổi ${productLabel} "${form.title}" thành công!`);
     } else {
       await courseApi.createCourse(payload);
-      showToast(`Đã tạo khóa học mới "${form.title}" thành công!`);
+      showToast(`Đã tạo ${productLabel} mới "${form.title}" thành công!`);
       // Redirect to courses list or edit mode
       setTimeout(() => {
         router.push("/courses");

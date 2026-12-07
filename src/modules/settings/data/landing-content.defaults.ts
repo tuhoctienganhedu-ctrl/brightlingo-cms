@@ -1,4 +1,5 @@
 import type {
+  CatalogProductFilter,
   LandingContentConfig,
   LandingFaqItem,
 } from "../types/landing-content.types";
@@ -38,6 +39,8 @@ export const DEFAULT_FAQ_LIST: LandingFaqItem[] = [
 ];
 
 export const DEFAULT_LANDING_CONTENT: LandingContentConfig = {
+  checkoutCourseSlug: "",
+  catalogDefaultFilter: "EBOOK",
   hero: {
     secondaryCtaText: "Xem bên trong cuốn sách →",
     secondaryCtaHref: "/#noi-dung",
@@ -550,7 +553,15 @@ export const DEFAULT_LANDING_CONTENT: LandingContentConfig = {
 };
 
 type PartialLandingContent = {
-  [K in keyof LandingContentConfig]?: Partial<LandingContentConfig[K]>;
+  checkoutCourseSlug?: string;
+  catalogDefaultFilter?: CatalogProductFilter;
+  hero?: Partial<LandingContentConfig["hero"]>;
+  painAndCauses?: Partial<LandingContentConfig["painAndCauses"]>;
+  connectedSpeech?: Partial<LandingContentConfig["connectedSpeech"]>;
+  authorAndFeedback?: Partial<LandingContentConfig["authorAndFeedback"]>;
+  roadmapAndAudience?: Partial<LandingContentConfig["roadmapAndAudience"]>;
+  bookContentAndGifts?: Partial<LandingContentConfig["bookContentAndGifts"]>;
+  communityAndFinalCta?: Partial<LandingContentConfig["communityAndFinalCta"]>;
 };
 
 export function createDefaultLandingContent(): LandingContentConfig {
@@ -565,7 +576,18 @@ export function mergeLandingContent(
     return defaults;
   }
 
+  const rawFilter = String(saved.catalogDefaultFilter || "").toUpperCase();
+  const catalogDefaultFilter: CatalogProductFilter =
+    rawFilter === "ALL" || rawFilter === "EBOOK" || rawFilter === "COURSE"
+      ? rawFilter
+      : defaults.catalogDefaultFilter;
+
   return {
+    checkoutCourseSlug:
+      typeof saved.checkoutCourseSlug === "string"
+        ? saved.checkoutCourseSlug.trim()
+        : defaults.checkoutCourseSlug,
+    catalogDefaultFilter,
     hero: { ...defaults.hero, ...(saved.hero ?? {}) },
     painAndCauses: { ...defaults.painAndCauses, ...(saved.painAndCauses ?? {}) },
     connectedSpeech: { ...defaults.connectedSpeech, ...(saved.connectedSpeech ?? {}) },

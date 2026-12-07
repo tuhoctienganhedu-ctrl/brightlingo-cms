@@ -1,3 +1,5 @@
+export type ProductType = "EBOOK" | "COURSE";
+export type CategoryProductScope = "EBOOK" | "COURSE" | "BOTH";
 export type CourseType = "Course" | "Document" | "Combo";
 export type CourseStatus = "Draft" | "Published" | "Hidden" | "DRAFT" | "PUBLISHED" | "HIDDEN";
 
@@ -8,6 +10,7 @@ export interface CourseCategory {
   description?: string;
   display_order?: number;
   is_hidden?: boolean;
+  product_scope?: CategoryProductScope;
   course_count?: number;
   created_at?: string;
   updated_at?: string;
@@ -18,6 +21,7 @@ export interface CategoryPayload {
   slug: string;
   description?: string;
   display_order?: number;
+  product_scope?: CategoryProductScope;
 }
 
 export interface CourseBenefit {
@@ -55,6 +59,8 @@ export interface Course {
   title: string;
   name?: string;
   slug: string;
+  productType?: ProductType;
+  product_type?: ProductType;
   type?: CourseType;
   price: number;
   original_price?: number;
@@ -105,6 +111,8 @@ export interface Course {
 export interface CreateCourseDto {
   title: string;
   slug: string;
+  productType?: ProductType;
+  product_type?: ProductType;
   type?: CourseType;
   price: number;
   original_price?: number;

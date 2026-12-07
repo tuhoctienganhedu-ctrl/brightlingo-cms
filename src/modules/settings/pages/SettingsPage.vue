@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { settingsApi, DEFAULT_SYSTEM_SETTINGS } from "../api/settings.api";
+import { courseApi } from "@/modules/courses/api/course.api";
+import type { Course } from "@/modules/courses/types/course.types";
 import { mergeLandingContent } from "../data/landing-content.defaults";
 import LandingContentEditor from "../components/LandingContentEditor.vue";
 import { getFrontendPageUrl } from "@/shared/utils";
@@ -44,6 +46,7 @@ const mobileInputRef = ref<HTMLInputElement | null>(null);
 const form = ref<SystemSettings>(
   JSON.parse(JSON.stringify(DEFAULT_SYSTEM_SETTINGS)),
 );
+const publishedProducts = ref<Course[]>([]);
 
 const landingContentModel = computed<LandingContentConfig>({
   get: () => {
@@ -294,7 +297,13 @@ const openHomepagePreview = () => {
 const loadSettings = async () => {
   loading.value = true;
   try {
-    const data = await settingsApi.getSettings();
+    const [data, coursesRes] = await Promise.all([
+      settingsApi.getSettings(),
+      courseApi.getCourses().catch(() => ({ items: [], total: 0 })),
+    ]);
+    publishedProducts.value = (coursesRes.items || []).filter(
+      (item) => String(item.status || "").toUpperCase() === "PUBLISHED",
+    );
     form.value = JSON.parse(JSON.stringify(data));
     form.value.landing_content = mergeLandingContent(form.value.landing_content);
     normalizeSectionOrders(form.value.homepage_sections);
@@ -431,6 +440,7 @@ onMounted(() => {
       <LandingContentEditor
         v-if="activeTab === 'landing'"
         v-model="landingContentModel"
+        :published-products="publishedProducts"
         @notify="notify"
       />
 
@@ -867,7 +877,7 @@ onMounted(() => {
             <input
               v-model="selectedBanner.ctaLink"
               type="text"
-              placeholder="/#khoa-hoc-noi-bat"
+              placeholder="/checkout/toi-tu-hoc-tieng-anh"
               class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
             />
           </div>

@@ -4,10 +4,10 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="m-0 font-serif font-bold text-2xl sm:text-[32px] text-[#1D2A2E] leading-tight">
-          Khóa học
+          Ebook &amp; Khóa học
         </h1>
         <p class="m-0 text-[#4C5A60] text-[15px] mt-0.5">
-          Chọn 1 khóa “Nổi bật” để hiển thị lớn trên trang chủ.
+          Quản lý Ebook &amp; Khóa học hiển thị trên website. Lọc nhanh theo loại Ebook hoặc Khóa học.
         </p>
       </div>
 
@@ -27,7 +27,7 @@
         >
           <path d="M12 5v14M5 12h14"></path>
         </svg>
-        <span>Thêm khóa học</span>
+        <span>Thêm Ebook / Khóa học</span>
       </router-link>
     </div>
 
@@ -66,6 +66,52 @@
           ✕
         </button>
       </label>
+
+      <!-- Product Type Filter Tabs -->
+      <div
+        role="group"
+        aria-label="Lọc loại sản phẩm"
+        class="flex gap-1.5 bg-white border border-[#E5E0D7] rounded-[12px] p-1 shadow-sm overflow-x-auto max-w-full pb-1 sm:pb-0 scrollbar-none shrink-0"
+      >
+        <button
+          type="button"
+          @click="typeFilter = 'ALL'"
+          :class="[
+            'h-[38px] px-3.5 rounded-[8px] border-0 font-sans font-semibold text-[15px] cursor-pointer transition-colors whitespace-nowrap',
+            typeFilter === 'ALL'
+              ? 'bg-[#FDF0E3] text-[#B4531A]'
+              : 'bg-transparent text-[#4C5A60] hover:text-[#1D2A2E]'
+          ]"
+        >
+          Tất cả loại ({{ courses.length }})
+        </button>
+
+        <button
+          type="button"
+          @click="typeFilter = 'EBOOK'"
+          :class="[
+            'h-[38px] px-3.5 rounded-[8px] border-0 font-sans font-semibold text-[15px] cursor-pointer transition-colors whitespace-nowrap',
+            typeFilter === 'EBOOK'
+              ? 'bg-[#FDF0E3] text-[#B4531A]'
+              : 'bg-transparent text-[#4C5A60] hover:text-[#1D2A2E]'
+          ]"
+        >
+          Ebook ({{ ebookCount }})
+        </button>
+
+        <button
+          type="button"
+          @click="typeFilter = 'COURSE'"
+          :class="[
+            'h-[38px] px-3.5 rounded-[8px] border-0 font-sans font-semibold text-[15px] cursor-pointer transition-colors whitespace-nowrap',
+            typeFilter === 'COURSE'
+              ? 'bg-[#FDF0E3] text-[#B4531A]'
+              : 'bg-transparent text-[#4C5A60] hover:text-[#1D2A2E]'
+          ]"
+        >
+          Khóa học ({{ courseCount }})
+        </button>
+      </div>
 
       <!-- Status Filter Tabs -->
       <div
@@ -142,10 +188,10 @@
       <table class="w-full min-w-[920px] border-collapse text-[15px]">
         <thead>
           <tr class="color-[#4C5A60] text-[#4C5A60] border-b border-[#E5E0D7] bg-[#FAF7F2]">
-            <th class="py-3 px-4 font-semibold text-left">Khóa học</th>
+            <th class="py-3 px-4 font-semibold text-left">Ebook / Khóa học</th>
+            <th class="py-3 px-2 font-semibold text-left">Loại</th>
             <th class="py-3 px-2 font-semibold text-right">Giá bán</th>
             <th class="py-3 px-2 font-semibold text-left">Trạng thái</th>
-            <th class="py-3 px-2 font-semibold text-center">Nổi bật</th>
             <th class="py-3 px-2 font-semibold text-right">Đã bán</th>
             <th class="py-3 px-2 font-semibold text-right">Doanh thu</th>
             <th class="py-3 px-4 font-semibold text-right">Thao tác</th>
@@ -205,13 +251,13 @@
                   <path d="m21 21-4.35-4.35"></path>
                 </svg>
                 <p class="font-semibold text-[16px] text-[#1D2A2E] mt-1">
-                  Không tìm thấy khóa học nào
+                  Không tìm thấy Ebook hoặc Khóa học nào
                 </p>
                 <p class="text-sm text-[#4C5A60]">
-                  {{ searchQuery ? `Không có khóa học nào khớp với từ khóa "${searchQuery}"` : 'Chưa có khóa học nào trong mục này.' }}
+                  {{ searchQuery ? `Không có sản phẩm nào khớp với từ khóa "${searchQuery}"` : 'Chưa có Ebook hoặc Khóa học nào trong mục này.' }}
                 </p>
                 <button
-                  v-if="searchQuery || statusFilter !== 'ALL'"
+                  v-if="searchQuery || statusFilter !== 'ALL' || typeFilter !== 'ALL'"
                   @click="resetFilters"
                   class="mt-2 px-4 py-2 text-sm font-semibold text-[#0B6E6E] bg-[#E6F2F0] hover:bg-[#D5EAE7] rounded-lg transition-colors cursor-pointer"
                 >
@@ -258,10 +304,23 @@
                     {{ course.title || course.name }}
                   </div>
                   <div class="text-[13px] text-[#4C5A60] truncate font-sans">
-                    engnest.vn/khoa-hoc/{{ course.slug }}
+                    {{ getProductDisplayUrl(course) }}
                   </div>
                 </div>
               </div>
+            </td>
+
+            <!-- Loại (Ebook / Khóa học) -->
+            <td class="py-3.5 px-2 whitespace-nowrap">
+              <span
+                :style="
+                  isEbook(course)
+                    ? 'display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #FDF0E3; color: #B4531A;'
+                    : 'display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #E6F2F0; color: #08585A;'
+                "
+              >
+                {{ isEbook(course) ? 'Ebook' : 'Khóa học' }}
+              </span>
             </td>
 
             <!-- Giá bán -->
@@ -280,38 +339,6 @@
               >
                 {{ isLive(course) ? 'Đang bán' : 'Nháp' }}
               </span>
-            </td>
-
-            <!-- Nổi bật -->
-            <td class="py-3.5 px-2 text-center">
-              <button
-                type="button"
-                :aria-label="isFeatured(course.id) ? 'Đang là khóa nổi bật' : 'Đặt làm khóa nổi bật'"
-                :aria-pressed="isFeatured(course.id) ? 'true' : 'false'"
-                @click="toggleFeatured(course)"
-                :class="[
-                  'w-10 h-10 rounded-[10px] border-[1.5px] cursor-pointer inline-flex items-center justify-center transition-all',
-                  isFeatured(course.id)
-                    ? 'border-[#E8873A] bg-[#FFF8F0] shadow-sm'
-                    : 'border-[#E5E0D7] bg-white hover:border-[#C9DCD8] hover:bg-[#FAF7F2]'
-                ]"
-                :title="isFeatured(course.id) ? 'Đang là khóa nổi bật (Hiển thị lớn trên trang chủ)' : 'Bấm để đặt làm khóa nổi bật'"
-              >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  :fill="isFeatured(course.id) ? '#E8873A' : 'none'"
-                  :stroke="isFeatured(course.id) ? '#B4531A' : '#9AA4A8'"
-                  stroke-width="2"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"
-                  ></path>
-                </svg>
-              </button>
             </td>
 
             <!-- Đã bán -->
@@ -350,7 +377,7 @@
 
                 <!-- Xem trang -->
                 <a
-                  :href="getCoursePublicUrl(course.slug)"
+                  :href="getCoursePublicUrl(course)"
                   target="_blank"
                   rel="noopener noreferrer"
                   style="
@@ -370,6 +397,31 @@
                 >
                   Xem trang
                 </a>
+
+                <!-- Chép link checkout -->
+                <button
+                  v-if="isLive(course)"
+                  type="button"
+                  @click="copyCheckoutLink(course)"
+                  title="Sao chép đường dẫn trang thanh toán trực tiếp (/checkout/...)"
+                  style="
+                    height: 38px;
+                    padding: 0 12px;
+                    border-radius: 8px;
+                    border: 1.5px solid #F3D1B0;
+                    background: #FFF8F0;
+                    color: #B4531A;
+                    font-family: inherit;
+                    font-weight: 600;
+                    font-size: 13.5px;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                  "
+                  class="hover:bg-[#FDF0E3] transition-colors whitespace-nowrap"
+                >
+                  Link thanh toán
+                </button>
 
                 <!-- Chép link -->
                 <button
@@ -454,9 +506,14 @@ const courses = ref<Course[]>([]);
 const isLoading = ref(true);
 const searchQuery = ref("");
 const statusFilter = ref<"ALL" | "PUBLISHED" | "DRAFT">("ALL");
+const typeFilter = ref<"ALL" | "EBOOK" | "COURSE">("ALL");
 
-// Featured course state (synced with PostgreSQL Database)
-const featuredId = ref<string>("");
+function isEbook(course: Course): boolean {
+  return String(course.productType || course.product_type || "COURSE").toUpperCase() === "EBOOK";
+}
+
+const ebookCount = computed(() => courses.value.filter((c) => isEbook(c)).length);
+const courseCount = computed(() => courses.value.filter((c) => !isEbook(c)).length);
 
 // Toast state
 const toastMessage = ref<string | null>(null);
@@ -506,36 +563,42 @@ const filteredCourses = computed(() => {
       matchStatus = !isLive(c);
     }
 
-    return matchSearch && matchStatus;
+    // Type filter (Ebook / Khóa học)
+    let matchType = true;
+    if (typeFilter.value === "EBOOK") {
+      matchType = isEbook(c);
+    } else if (typeFilter.value === "COURSE") {
+      matchType = !isEbook(c);
+    }
+
+    return matchSearch && matchStatus && matchType;
   });
 });
 
-// Featured logic: synchronized with Database
-function isFeatured(id: string): boolean {
-  const c = courses.value.find((item) => item.id === id);
-  return Boolean(c?.isFeatured || featuredId.value === id);
+// Public URL for Direct Checkout page
+function getCheckoutPublicUrl(slug: string): string {
+  return getFrontendPageUrl(`/checkout/${slug}`);
 }
 
-async function toggleFeatured(course: Course) {
+async function copyCheckoutLink(course: Course) {
+  const checkoutUrl = getCheckoutPublicUrl(course.slug);
   try {
-    const updated = await courseApi.setFeatured(course.id);
-    const willBeFeatured = Boolean(updated.isFeatured);
-
-    // Cập nhật trạng thái nổi bật duy nhất trên danh sách
-    courses.value = courses.value.map((c) => ({
-      ...c,
-      isFeatured: c.id === course.id ? willBeFeatured : false,
-    }));
-    featuredId.value = willBeFeatured ? course.id : "";
-
-    if (willBeFeatured) {
-      showToast(`Đã đặt "${course.title || course.name}" làm khóa nổi bật trang chủ!`);
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(checkoutUrl);
     } else {
-      showToast(`Đã bỏ chọn khóa nổi bật.`);
+      const textarea = document.createElement("textarea");
+      textarea.value = checkoutUrl;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
     }
+    showToast(`Đã chép link thanh toán: ${checkoutUrl}`);
   } catch (err) {
-    console.error("Lỗi khi thay đổi khóa nổi bật:", err);
-    showToast("Không thể cập nhật khóa nổi bật. Vui lòng thử lại!");
+    console.error("Clipboard error:", err);
+    showToast(`Link thanh toán: ${checkoutUrl}`);
   }
 }
 
@@ -545,14 +608,23 @@ function formatVND(val: number | undefined | null): string {
   return new Intl.NumberFormat("vi-VN").format(val) + "đ";
 }
 
-// Public URL for Course page
-function getCoursePublicUrl(slug: string): string {
-  return getFrontendPageUrl(`/khoa-hoc/${slug}`);
+// Public URL for Ebook (/ebook/...) or Course (/khoa-hoc/...)
+function getProductDetailPath(course: Course): string {
+  const segment = isEbook(course) ? "ebook" : "khoa-hoc";
+  return `/${segment}/${course.slug}`;
+}
+
+function getCoursePublicUrl(course: Course): string {
+  return getFrontendPageUrl(getProductDetailPath(course));
+}
+
+function getProductDisplayUrl(course: Course): string {
+  return `engnest.vn${getProductDetailPath(course)}`;
 }
 
 // Clipboard copy
 async function copyLink(course: Course) {
-  const publicUrl = getCoursePublicUrl(course.slug);
+  const publicUrl = getCoursePublicUrl(course);
   try {
     if (navigator?.clipboard?.writeText) {
       await navigator.clipboard.writeText(publicUrl);
@@ -592,6 +664,7 @@ function onImageError(event: Event, index: number) {
 function resetFilters() {
   searchQuery.value = "";
   statusFilter.value = "ALL";
+  typeFilter.value = "ALL";
 }
 
 // Fetch Courses from API
@@ -600,10 +673,6 @@ async function fetchCourses() {
   try {
     const res = await courseApi.getCourses();
     courses.value = res.items || [];
-
-    // Đồng bộ trạng thái nổi bật từ Database
-    const explicit = courses.value.find((c) => c.isFeatured);
-    featuredId.value = explicit ? explicit.id : "";
   } catch (err) {
     console.error("Error fetching courses from API:", err);
   } finally {

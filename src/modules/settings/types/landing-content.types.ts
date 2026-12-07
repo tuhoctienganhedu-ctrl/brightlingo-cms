@@ -77,7 +77,11 @@ export interface LandingFaqItem {
   answer: string;
 }
 
+export type CatalogProductFilter = "ALL" | "EBOOK" | "COURSE";
+
 export interface LandingContentConfig {
+  checkoutCourseSlug: string;
+  catalogDefaultFilter: CatalogProductFilter;
   hero: {
     secondaryCtaText: string;
     secondaryCtaHref: string;

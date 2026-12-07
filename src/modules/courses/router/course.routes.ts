@@ -11,7 +11,7 @@ export const courseRoutes: RouteRecordRaw[] = [
         name: "courses",
         component: () => import("../pages/CourseListPage.vue"),
         meta: {
-          title: "Quản lý Khóa học & Tài liệu",
+          title: "Quản lý Ebook & Khóa học",
           requiresAuth: true,
         },
       },
@@ -20,7 +20,7 @@ export const courseRoutes: RouteRecordRaw[] = [
         name: "course-create",
         component: () => import("../pages/CourseFormPage.vue"),
         meta: {
-          title: "Thêm Khóa học Mới",
+          title: "Thêm Ebook / Khóa học mới",
           requiresAuth: true,
         },
       },
@@ -29,7 +29,7 @@ export const courseRoutes: RouteRecordRaw[] = [
         name: "course-edit",
         component: () => import("../pages/CourseFormPage.vue"),
         meta: {
-          title: "Chỉnh sửa Khóa học",
+          title: "Chỉnh sửa Ebook / Khóa học",
           requiresAuth: true,
         },
       },
@@ -38,7 +38,7 @@ export const courseRoutes: RouteRecordRaw[] = [
         name: "course-categories",
         component: () => import("../pages/CategoryListPage.vue"),
         meta: {
-          title: "Danh mục Khóa học",
+          title: "Danh mục Ebook & Khóa học",
           requiresAuth: true,
         },
       },

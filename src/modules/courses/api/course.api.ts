@@ -18,6 +18,7 @@ export const courseApi = {
           items: data.map((item: any) => ({
             ...item,
             title: item.title || item.name,
+            productType: String(item.productType || item.product_type || "COURSE").toUpperCase() === "EBOOK" ? "EBOOK" : "COURSE",
             buyersCount: item.buyersCount ?? item.buyers_count ?? 0,
             viewsCount: item.viewsCount ?? item.views_count ?? 0,
             status: item.status || "PUBLISHED",
@@ -30,6 +31,7 @@ export const courseApi = {
         return {
           items: data.items.map((item: any) => ({
             ...item,
+            productType: String(item.productType || item.product_type || "COURSE").toUpperCase() === "EBOOK" ? "EBOOK" : "COURSE",
             isFeatured: Boolean(item.isFeatured ?? item.is_featured),
           })),
           total: data.total || data.items.length,
@@ -50,6 +52,7 @@ export const courseApi = {
       return {
         ...data,
         title: data.title || data.name,
+        productType: String(data.productType || data.product_type || "COURSE").toUpperCase() === "EBOOK" ? "EBOOK" : "COURSE",
         resourceLink: data.resourceLink || data.resource_link || "",
         seoTitle: data.seoTitle || data.seo_title || data.title,
         seoDescription: data.seoDescription || data.seo_description || data.tag_badge || "",

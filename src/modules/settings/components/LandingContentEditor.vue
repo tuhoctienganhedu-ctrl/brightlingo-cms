@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { settingsApi } from "../api/settings.api";
 import { createDefaultLandingContent } from "../data/landing-content.defaults";
 import type { LandingContentConfig } from "../types/landing-content.types";
+import type { Course } from "@/modules/courses/types/course.types";
 
 type EditorGroupKey =
   | "hero"
@@ -60,9 +61,29 @@ const EDITOR_GROUPS: readonly EditorGroupItem[] = [
 
 const model = defineModel<LandingContentConfig>({ required: true });
 
+const props = withDefaults(
+  defineProps<{
+    publishedProducts?: Course[];
+  }>(),
+  {
+    publishedProducts: () => [],
+  },
+);
+
 const emit = defineEmits<{
   notify: [message: string, isError?: boolean];
 }>();
+
+const selectedCheckoutProduct = computed(() => {
+  const slug = (model.value.checkoutCourseSlug || "").trim();
+  if (!slug) return null;
+  return props.publishedProducts.find((item) => item.slug === slug) || null;
+});
+
+const formatVND = (amount?: number) => {
+  if (amount === undefined || amount === null || Number.isNaN(amount)) return "0đ";
+  return new Intl.NumberFormat("vi-VN").format(amount) + "đ";
+};
 
 const activeGroup = ref<EditorGroupKey>("hero");
 const uploadingFeedbackId = ref<string | null>(null);
@@ -296,6 +317,71 @@ const removeListItem = (list: string[], index: number) => {
 </script>
 
 <template>
+  <div class="space-y-4">
+    <!-- Cấu hình đồng bộ sản phẩm thanh toán & bộ lọc danh sách trên Trang chủ -->
+    <div class="bg-[#FFFEFA] border border-[#E5E0D7] rounded-[14px] p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D7] pb-3">
+        <div>
+          <h2 class="text-[15px] font-bold text-[#1D2A2E]">
+            Liên kết Ebook / Khóa học cho Trang chủ &amp; Banner
+          </h2>
+          <p class="text-[12px] text-[#7A878D] mt-0.5">
+            Đồng bộ 3 nút “Nhận ebook + quà tặng” chuyển thẳng sang trang Checkout và cấu hình bộ lọc mặc định khối Danh sách.
+          </p>
+        </div>
+        <span
+          v-if="selectedCheckoutProduct"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[#E4F3EA] px-3 py-1 text-[12px] font-bold text-[#155C35]"
+        >
+          Đang gắn: {{ selectedCheckoutProduct.productType === "EBOOK" ? "Ebook" : "Khóa học" }} · {{ formatVND(selectedCheckoutProduct.price) }}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[12.5px] font-bold text-[#1D2A2E] mb-1.5">
+            1. Sản phẩm thanh toán trực tiếp cho Banner &amp; Landing
+          </label>
+          <select
+            v-model="model.checkoutCourseSlug"
+            class="w-full h-11 px-3 rounded-[9px] border border-[#D8D2C7] bg-white text-[13.5px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
+          >
+            <option value="">-- Tự động chọn Ebook đầu tiên đang bán --</option>
+            <option
+              v-for="item in props.publishedProducts"
+              :key="item.id"
+              :value="item.slug"
+            >
+              [{{ item.productType === "EBOOK" ? "Ebook" : "Khóa học" }}] {{ item.title || item.name }} — {{ formatVND(item.price) }}
+            </option>
+          </select>
+          <p class="mt-1.5 text-[12px] text-[#4C5A60]">
+            Đường dẫn Checkout đích:
+            <code class="px-1.5 py-0.5 rounded bg-[#FAF7F2] border border-[#E5E0D7] text-[#0B6E6E] font-mono">
+              /checkout/{{ model.checkoutCourseSlug || selectedCheckoutProduct?.slug || "<slug-san-pham>" }}
+            </code>
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-[12.5px] font-bold text-[#1D2A2E] mb-1.5">
+            2. Bộ lọc mặc định khối “Chọn Ebook &amp; Khóa học phù hợp với bạn”
+          </label>
+          <select
+            v-model="model.catalogDefaultFilter"
+            class="w-full h-11 px-3 rounded-[9px] border border-[#D8D2C7] bg-white text-[13.5px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
+          >
+            <option value="EBOOK">Ưu tiên Ebook (lọc sẵn Ebook, vẫn bấm xem Khóa học được)</option>
+            <option value="ALL">Tất cả (Ebook hiển thị trước, Khóa học sau)</option>
+            <option value="COURSE">Chỉ Khóa học</option>
+          </select>
+          <p class="mt-1.5 text-[12px] text-[#4C5A60]">
+            Đồng bộ trực tiếp với thanh lọc <strong>Tất cả | Ebook | Khóa học</strong> ở khối danh sách trang chủ.
+          </p>
+        </div>
+      </div>
+    </div>
+
   <div class="grid grid-cols-1 xl:grid-cols-[310px_1fr] gap-[18px] items-start">
     <!-- Hidden file input for Reader Feedback screenshots -->
     <input
@@ -1608,5 +1694,6 @@ const removeListItem = (list: string[], index: number) => {
         </div>
       </template>
     </div>
+  </div>
   </div>
 </template>

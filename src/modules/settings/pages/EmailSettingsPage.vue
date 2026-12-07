@@ -102,7 +102,7 @@
           <div class="flex flex-wrap gap-1.5 items-center text-[13px]">
             <span class="text-[#4C5A60] font-medium">Chèn biến:</span>
             <button
-              v-for="tag in ['{ho_ten}', '{ma_don}', '{ten_khoa_hoc}', '{link_drive}']"
+              v-for="tag in ['{ho_ten}', '{ma_don}', '{ten_khoa_hoc}', '{link_drive}', '{link_cong_dong}']"
               :key="tag"
               type="button"
               @click="insertTag(tag)"

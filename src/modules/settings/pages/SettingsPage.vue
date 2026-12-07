@@ -996,7 +996,7 @@ onMounted(() => {
             3. Liên kết, mạng xã hội &amp; cộng đồng
           </h2>
           <p class="text-[12px] text-[#7A878D] mt-0.5">
-            Dùng chung cho footer, khối Liên hệ và khối Cộng đồng trên trang chủ.
+            Zalo &amp; Fanpage hiển thị ở footer/liên hệ. Riêng Link cộng đồng học viên chỉ mở khóa sau khi khách thanh toán xong (màn hình thành công &amp; email bàn giao).
           </p>
         </div>
 
@@ -1026,12 +1026,12 @@ onMounted(() => {
           </div>
           <div>
             <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
-              Nhóm cộng đồng Facebook
+              Link cộng đồng học viên (sau thanh toán)
             </label>
             <input
               v-model="form.community_group_url"
               type="text"
-              placeholder="https://facebook.com/groups/..."
+              placeholder="https://zolink.vn/cong-dong-tu-hoc-tieng-anh"
               class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
             />
           </div>

@@ -53,6 +53,7 @@
             <span class="font-mono bg-[#EAE6DE] px-1.5 py-0.5 rounded text-[#0B6E6E] font-medium">{{customer_name}}</span>
             <span class="font-mono bg-[#EAE6DE] px-1.5 py-0.5 rounded text-[#0B6E6E] font-medium">{{course_title}}</span>
             <span class="font-mono bg-[#EAE6DE] px-1.5 py-0.5 rounded text-[#0B6E6E] font-medium">{{resource_link}}</span>
+            <span class="font-mono bg-[#EAE6DE] px-1.5 py-0.5 rounded text-[#0B6E6E] font-medium">{{community_link}}</span>
           </div>
         </div>
         <textarea

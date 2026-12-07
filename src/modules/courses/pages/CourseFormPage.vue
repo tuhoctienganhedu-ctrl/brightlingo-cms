@@ -379,9 +379,27 @@
             </button>
           </div>
 
-          <!-- Giáo trình -->
+          <!-- Giáo trình / Mục lục -->
           <div class="flex flex-col gap-3 border-t border-[#EFEBE4] pt-4">
-            <span class="font-medium text-[15px]">Giáo trình chi tiết</span>
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium text-[15px]">
+                {{ form.productType === 'EBOOK' ? 'Mục lục / Giáo trình Ebook' : 'Giáo trình chi tiết' }}
+              </span>
+              <button
+                v-if="sections.length > 0"
+                type="button"
+                @click="clearAllSections"
+                class="text-xs font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer"
+              >
+                Xóa toàn bộ ({{ sections.length }} phần)
+              </button>
+            </div>
+            <div
+              v-if="sections.length === 0"
+              class="rounded-xl border border-dashed border-[#D8D2C7] bg-[#FCFAF7] px-4 py-3.5 text-[13.5px] text-[#5C6B70]"
+            >
+              Chưa có mục lục / giáo trình nào. Bấm <strong>+ Thêm phần</strong> bên dưới để tự nhập cho {{ form.productType === 'EBOOK' ? 'Ebook' : 'khóa học' }}, hoặc để trống và bấm <strong>Lưu</strong> nếu không muốn hiển thị phần này.
+            </div>
             <div
               v-for="(sec, sIndex) in sections"
               :key="'sec-' + sIndex"
@@ -997,24 +1015,6 @@ const form = reactive({
   seoDescription: "",
 });
 
-const defaultEbookSections: CourseSection[] = [
-  {
-    id: "eb-sec-1",
-    title: "Phần 1: Mục lục chính của Ebook",
-    lessons: [
-      { id: "eb-l-1", title: "Chương 1: Giới thiệu & Tư duy nền tảng", type: "PDF", duration: "PDF" },
-      { id: "eb-l-2", title: "Chương 2: Phương pháp thực hành hằng ngày", type: "PDF", duration: "PDF" },
-    ],
-  },
-  {
-    id: "eb-sec-2",
-    title: "Phần 2: Quà tặng & Tài liệu đi kèm",
-    lessons: [
-      { id: "eb-l-3", title: "Quà tặng kèm trọn đời (tải ngay sau khi thanh toán)", type: "PDF", duration: "Quà tặng" },
-    ],
-  },
-];
-
 const filteredCategories = computed(() => {
   const targetType = form.productType;
   const matched = categories.value.filter((cat) => {
@@ -1025,7 +1025,6 @@ const filteredCategories = computed(() => {
 });
 
 function selectProductType(nextType: "EBOOK" | "COURSE") {
-  const prevType = form.productType;
   form.productType = nextType;
   const validForType = categories.value.filter((cat) => {
     const scope = String(cat.product_scope || "BOTH").toUpperCase();
@@ -1036,11 +1035,6 @@ function selectProductType(nextType: "EBOOK" | "COURSE") {
     !validForType.some((cat) => cat.id === form.categoryId)
   ) {
     form.categoryId = validForType[0]?.id || form.categoryId;
-  }
-  if (!isEdit.value && prevType !== nextType) {
-    sections.value = JSON.parse(
-      JSON.stringify(nextType === "EBOOK" ? defaultEbookSections : defaultCourseSections),
-    );
   }
 }
 
@@ -1068,81 +1062,38 @@ function removeBenefit(index: number) {
   benefits.value.splice(index, 1);
 }
 
-// Dynamic curriculum sections
-// Giáo trình chuẩn hóa từ tài liệu học tập chính thức
-const defaultCourseSections: CourseSection[] = [
-  {
-    id: "sec-1",
-    title: "Phần 1: Bài 01 - Greetings & Introductions (Chào hỏi và giới thiệu bản thân)",
-    lessons: [
-      { id: "s1-l1", title: "Video bài giảng: Welcome! (VOA Lesson 1)", type: "Video", duration: "12:00" },
-      { id: "s1-l2", title: "Từ vựng trọng tâm: Chào hỏi, giới thiệu tên và tạm biệt", type: "PDF", duration: "05:00" },
-      { id: "s1-l3", title: "Mẫu câu cần nhớ: Hỏi tên, xưng tên và đáp lại", type: "PDF", duration: "08:00" },
-      { id: "s1-l4", title: "Hội thoại luyện tập: Đoạn đối thoại thực tế Anna và Pete", type: "Audio", duration: "06:00" },
-      { id: "s1-l5", title: "Luyện tập và Tự đánh giá: Điền từ, xếp câu, thực hành nói", type: "PDF", duration: "15:00" },
-    ],
-  },
-  {
-    id: "sec-2",
-    title: "Phần 2: Bài 02 - Personal Information (Thông tin cá nhân cơ bản)",
-    lessons: [
-      { id: "s2-l1", title: "Video bài giảng: Hello, I'm Anna! (VOA Lesson 2)", type: "Video", duration: "10:00" },
-      { id: "s2-l2", title: "Từ vựng trọng tâm: Nơi đến, bạn bè, bạn cùng phòng", type: "PDF", duration: "05:00" },
-      { id: "s2-l3", title: "Mẫu câu cần nhớ: Động từ To Be với đại từ nhân xưng", type: "PDF", duration: "08:00" },
-      { id: "s2-l4", title: "Hội thoại luyện tập: Hỏi quê quán và chào đón bạn bè", type: "Audio", duration: "06:00" },
-      { id: "s2-l5", title: "Luyện tập và Tự đánh giá: Chia am/is/are, chọn đại từ nhân xưng", type: "PDF", duration: "15:00" },
-    ],
-  },
-  {
-    id: "sec-3",
-    title: "Phần 3: Bài 03 - Phone Conversations (Gọi điện và xác nhận thông tin)",
-    lessons: [
-      { id: "s3-l1", title: "Video bài giảng: I'm Here! (VOA Lesson 3)", type: "Video", duration: "11:00" },
-      { id: "s3-l2", title: "Từ vựng trọng tâm: Giao tiếp qua điện thoại, xin lỗi lịch sự", type: "PDF", duration: "05:00" },
-      { id: "s3-l3", title: "Mẫu câu cần nhớ: Xác nhận người nghe, xử lý gọi nhầm số", type: "PDF", duration: "08:00" },
-      { id: "s3-l4", title: "Hội thoại luyện tập: Đọc và ngắt nhịp số điện thoại chuẩn xác", type: "Audio", duration: "07:00" },
-      { id: "s3-l5", title: "Luyện tập và Tự đánh giá: Trắc nghiệm phản xạ và thực hành hội thoại", type: "PDF", duration: "15:00" },
-    ],
-  },
-  {
-    id: "sec-4",
-    title: "Phần 4: Bài 04 - Everyday Objects (Đồ vật quen thuộc hằng ngày)",
-    lessons: [
-      { id: "s4-l1", title: "Video bài giảng: What Is It? (VOA Lesson 4)", type: "Video", duration: "12:00" },
-      { id: "s4-l2", title: "Từ vựng trọng tâm: Đồ vật quen thuộc (Pen, Book, Bag, Map, Lamp)", type: "PDF", duration: "05:00" },
-      { id: "s4-l3", title: "Mẫu câu cần nhớ: Hỏi What is it?, Mạo từ A/An, Have/Has", type: "PDF", duration: "08:00" },
-      { id: "s4-l4", title: "Hội thoại luyện tập: Hỏi đáp về đồ vật trong túi xách", type: "Audio", duration: "06:00" },
-      { id: "s4-l5", title: "Luyện tập và Tự đánh giá: Điền a/an, trả lời câu hỏi thực hành", type: "PDF", duration: "15:00" },
-    ],
-  },
-  {
-    id: "sec-5",
-    title: "Phần 5: Tổng kết và Đáp án tham khảo",
-    lessons: [
-      { id: "s5-l1", title: "Đáp án tham khảo (Answer Key) chi tiết toàn bộ 4 bài học", type: "PDF", duration: "10:00" },
-      { id: "s5-l2", title: "Tài liệu học tập chính thức Ebook VIP trọn đời (11 trang PDF)", type: "PDF", duration: "Tải về" },
-    ],
-  },
-];
-
-const sections = ref<CourseSection[]>(JSON.parse(JSON.stringify(defaultCourseSections)));
+// Dynamic curriculum sections (mặc định rỗng để quản trị viên tự thêm hoặc để trống, không tự nhồi giáo trình mẫu cũ)
+const sections = ref<CourseSection[]>([]);
 
 function addSection() {
+  const isEbook = form.productType === "EBOOK";
+  const idx = sections.value.length + 1;
   sections.value.push({
     id: `sec-${Date.now()}`,
-    title: `Phần ${sections.value.length + 1} · Chủ đề mới`,
-    lessons: [{ id: `l-${Date.now()}`, title: "Bài 1: Giới thiệu", type: "Video", duration: "10:00" }],
+    title: isEbook ? `Chương ${idx}: ` : `Phần ${idx}: `,
+    lessons: [
+      {
+        id: `l-${Date.now()}`,
+        title: isEbook ? "Nội dung chính 1" : "Bài 1: Giới thiệu",
+        type: isEbook ? "PDF" : "Video",
+        duration: isEbook ? "PDF" : "10:00",
+      },
+    ],
   });
 }
 function removeSection(index: number) {
   sections.value.splice(index, 1);
 }
+function clearAllSections() {
+  sections.value = [];
+}
 function addLesson(sec: CourseSection) {
+  const isEbook = form.productType === "EBOOK";
   sec.lessons.push({
     id: `l-${Date.now()}`,
-    title: `Bài ${sec.lessons.length + 1}: `,
-    type: "Video",
-    duration: "10:00",
+    title: isEbook ? `Mục ${sec.lessons.length + 1}: ` : `Bài ${sec.lessons.length + 1}: `,
+    type: isEbook ? "PDF" : "Video",
+    duration: isEbook ? "PDF" : "10:00",
   });
 }
 function removeLesson(sec: CourseSection, lIndex: number) {
@@ -1276,7 +1227,7 @@ async function loadCourse() {
     form.seoTitle = "";
     form.seoDescription = "";
     form.description = "";
-    sections.value = JSON.parse(JSON.stringify(defaultEbookSections));
+    sections.value = [];
     return;
   }
 
@@ -1316,18 +1267,18 @@ async function loadCourse() {
         }));
       }
 
-      // Curriculum
+      // Curriculum (tôn trọng đúng dữ liệu trong DB, kể cả khi rỗng [])
       if (data.curriculum?.sections && Array.isArray(data.curriculum.sections) && data.curriculum.sections.length > 0) {
         sections.value = data.curriculum.sections.map((s: any) => ({
           ...s,
           lessons: Array.isArray(s.lessons) ? s.lessons.map((l: any) => ({
             ...l,
             type: l.type || (l.badgeText?.toLowerCase().includes("pdf") || l.title?.toLowerCase().includes("pdf") ? "PDF" : l.badgeText?.toLowerCase().includes("audio") ? "Audio" : "Video"),
-            duration: l.duration || "12:00"
+            duration: l.duration || (form.productType === "EBOOK" ? "PDF" : "10:00")
           })) : []
         }));
       } else {
-        sections.value = JSON.parse(JSON.stringify(defaultCourseSections));
+        sections.value = [];
       }
 
       // FAQs

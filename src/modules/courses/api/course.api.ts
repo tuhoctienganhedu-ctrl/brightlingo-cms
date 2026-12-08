@@ -141,4 +141,41 @@ export const courseApi = {
     });
     return res.data;
   },
+
+  uploadDocument: async (
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<{ success: boolean; url: string; filename: string }> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await apiService.post("/upload/document", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 300000,
+      onUploadProgress: (evt) => {
+        if (onProgress && evt.total) {
+          onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+        }
+      },
+    });
+    return res.data;
+  },
+
+  mirrorDocumentFromUrl: async (
+    url: string,
+  ): Promise<{
+    success: boolean;
+    mirrored: boolean;
+    url: string;
+    isFolder?: boolean;
+    isHtmlWarning?: boolean;
+    isRestricted?: boolean;
+    reason?: string;
+  }> => {
+    const res = await apiService.post(
+      "/upload/document-from-url",
+      { url },
+      { timeout: 120000 },
+    );
+    return res.data;
+  },
 };

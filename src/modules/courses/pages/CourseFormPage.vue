@@ -534,15 +534,49 @@
               <label for="resource-link-input" class="font-medium text-[15px]">
                 {{ form.productType === 'EBOOK' ? 'Link tải Ebook & quà tặng (Google Drive / PDF) *' : 'Link Google Drive / Tài liệu khóa học *' }}
               </label>
-              <button
-                v-if="canCheckResourceLink"
-                type="button"
-                @click="checkResourceLinkAccessNow(true)"
-                :disabled="isCheckingResourceLink"
-                class="text-[13px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer disabled:opacity-60"
-              >
-                {{ isCheckingResourceLink ? 'Đang kiểm tra quyền link...' : 'Kiểm tra quyền link' }}
-              </button>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  @click="triggerDocumentUpload"
+                  :disabled="isUploadingDocument || isCheckingResourceLink"
+                  class="text-[13px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer flex items-center gap-1 disabled:opacity-60"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+                  <span>{{ documentUploadStatusText || 'Tải tệp từ máy lên Google Drive' }}</span>
+                </button>
+                <button
+                  type="button"
+                  @click="triggerFolderUpload"
+                  :disabled="isUploadingDocument || isCheckingResourceLink"
+                  class="text-[13px] font-semibold text-[#B45309] hover:underline cursor-pointer flex items-center gap-1 disabled:opacity-60"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  <span>Chọn cả thư mục từ máy (lên Google Drive)</span>
+                </button>
+                <button
+                  v-if="canCheckResourceLink"
+                  type="button"
+                  @click="checkResourceLinkAccessNow(true)"
+                  :disabled="isCheckingResourceLink || isUploadingDocument"
+                  class="text-[13px] font-semibold text-[#0F766E] hover:underline cursor-pointer disabled:opacity-60"
+                >
+                  {{ isCheckingResourceLink ? 'Đang kiểm tra quyền link...' : 'Kiểm tra quyền link' }}
+                </button>
+                <input
+                  ref="documentFileInput"
+                  type="file"
+                  accept=".pdf,.zip,.rar,.7z,.epub,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp3,.m4a,.wav,.mp4,.webm,.txt"
+                  class="hidden"
+                  @change="onDocumentFileSelected"
+                />
+                <input
+                  ref="folderUploadInput"
+                  type="file"
+                  multiple
+                  class="hidden"
+                  @change="onFolderSelected"
+                />
+              </div>
             </div>
 
             <input
@@ -551,11 +585,11 @@
               type="url"
               required
               @blur="onResourceLinkBlur"
-              placeholder="https://drive.google.com/drive/folders/... hoặc https://drive.google.com/file/d/..."
+              placeholder="Tải tệp / thư mục từ máy ở trên hoặc dán link Google Drive (file / thư mục)"
               class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] font-mono outline-none transition-colors"
             />
             <span class="text-[13px] font-normal text-[#4C5A60]">
-              Dán link file hoặc thư mục Google Drive đã bật quyền “Bất kỳ ai có đường liên kết – Người xem”. Hệ thống tải trực tiếp từ Google Drive về máy khách (không lưu tài liệu lên Cloudflare R2).
+              Bạn có thể tải tệp/thư mục trực tiếp từ máy lên Google Drive (tự bật quyền xem &amp; tải cho email gửi khách), hoặc dán sẵn link Google Drive công khai. Tài liệu được lưu trên Google Drive, không lưu lên Cloudflare R2.
             </span>
 
             <div
@@ -933,6 +967,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import JSZip from "jszip";
 import { courseApi } from "../api/course.api";
 import { getFrontendPageUrl } from "@/shared/utils";
 import type { CourseCategory, CourseBenefit, CourseSection } from "../types/course.types";
@@ -956,11 +991,15 @@ const mainKeyword = ref("");
 const imageAlt = ref("");
 const lastSavedText = ref("Chưa lưu thay đổi");
 
-// File upload states & handlers (Ảnh & Video giới thiệu tải từ laptop lên Cloudflare R2)
+// File upload states & handlers (Ảnh & Video giới thiệu tải lên Cloudflare R2; Tài liệu tải lên Google Drive)
 const imageFileInput = ref<HTMLInputElement | null>(null);
 const videoFileInput = ref<HTMLInputElement | null>(null);
+const documentFileInput = ref<HTMLInputElement | null>(null);
+const folderUploadInput = ref<HTMLInputElement | null>(null);
 const isUploadingImage = ref(false);
 const isUploadingVideo = ref(false);
+const isUploadingDocument = ref(false);
+const documentUploadStatusText = ref("");
 
 // Kiểm tra quyền truy cập link Google Drive / tài liệu (chỉ đọc, không lưu tài liệu lên Cloudflare R2)
 const isCheckingResourceLink = ref(false);
@@ -974,6 +1013,133 @@ function triggerImageUpload() {
 
 function triggerVideoUpload() {
   videoFileInput.value?.click();
+}
+
+function triggerDocumentUpload() {
+  documentFileInput.value?.click();
+}
+
+function triggerFolderUpload() {
+  const input = folderUploadInput.value as (HTMLInputElement & { webkitdirectory?: boolean }) | null;
+  if (!input) return;
+  input.webkitdirectory = true;
+  input.click();
+}
+
+async function onDocumentFileSelected(e: Event) {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  isUploadingDocument.value = true;
+  resourceLinkWarning.value = null;
+  documentUploadStatusText.value = `Đang tải "${file.name}" lên Google Drive...`;
+  showToast(`Đang tải "${file.name}" lên Google Drive...`);
+  try {
+    const res = await courseApi.uploadDocument(file, (pct) => {
+      documentUploadStatusText.value = `Đang đẩy lên Google Drive (${pct}%)...`;
+    });
+    form.resourceLink = res.url;
+    lastCheckedResourceUrl.value = res.url;
+    resourceLinkWarning.value = null;
+    resourceLinkSeverity.value = "warning";
+    showToast("Đã tải tệp lên Google Drive thành công! Khách nhận email sẽ xem và tải được ngay.");
+  } catch (err: any) {
+    console.error("Upload document to Google Drive error:", err);
+    const msg =
+      err?.response?.data?.message ||
+      "Không thể tải tệp lên Google Drive. Kiểm tra định dạng, dung lượng (tối đa 200MB) hoặc cấu hình Google Drive trên máy chủ.";
+    resourceLinkWarning.value = `⚠️ ${msg}`;
+    resourceLinkSeverity.value = "error";
+    showToast(msg);
+  } finally {
+    isUploadingDocument.value = false;
+    documentUploadStatusText.value = "";
+    target.value = "";
+  }
+}
+
+async function onFolderSelected(e: Event) {
+  const target = e.target as HTMLInputElement;
+  const rawFiles = Array.from(target.files || []).filter((file) => {
+    const name = file.name.toLowerCase();
+    return name !== ".ds_store" && name !== "thumbs.db";
+  });
+  if (rawFiles.length === 0) {
+    target.value = "";
+    return;
+  }
+
+  const totalRawBytes = rawFiles.reduce((acc, f) => acc + f.size, 0);
+  if (totalRawBytes > 250 * 1024 * 1024) {
+    showToast("Tổng dung lượng thư mục quá lớn (>250MB). Vui lòng chia nhỏ hoặc bỏ bớt video nặng.");
+    target.value = "";
+    return;
+  }
+
+  isUploadingDocument.value = true;
+  resourceLinkWarning.value = null;
+  documentUploadStatusText.value = `Đang nén ${rawFiles.length} tệp thành .zip...`;
+  showToast(`Đang nén ${rawFiles.length} tệp trong thư mục để tải lên Google Drive...`);
+
+  try {
+    const zip = new JSZip();
+    let rootFolderName = "";
+    for (const file of rawFiles) {
+      const relPath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+      if (!rootFolderName && relPath.includes("/")) {
+        rootFolderName = relPath.split("/")[0] || "";
+      }
+      zip.file(relPath, file);
+    }
+
+    const zipBlob = await zip.generateAsync(
+      {
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      },
+      (meta) => {
+        documentUploadStatusText.value = `Đang nén ZIP (${Math.round(meta.percent)}%)...`;
+      },
+    );
+
+    if (zipBlob.size > 200 * 1024 * 1024) {
+      showToast("File .zip sau khi nén vượt quá 200MB. Vui lòng giảm dung lượng tệp.");
+      return;
+    }
+
+    const rawBaseName = (form.slug || rootFolderName || "tai-lieu-engnest")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const zipFile = new File([zipBlob], `${rawBaseName || "tai-lieu-engnest"}.zip`, {
+      type: "application/zip",
+    });
+
+    documentUploadStatusText.value = "Đang đẩy file .zip lên Google Drive...";
+    const res = await courseApi.uploadDocument(zipFile, (pct) => {
+      documentUploadStatusText.value = `Đang đẩy .zip lên Google Drive (${pct}%)...`;
+    });
+    form.resourceLink = res.url;
+    lastCheckedResourceUrl.value = res.url;
+    resourceLinkWarning.value = null;
+    resourceLinkSeverity.value = "warning";
+    showToast(`Đã nén thư mục (${rawFiles.length} tệp) và tải lên Google Drive thành công!`);
+  } catch (err: any) {
+    console.error("Folder zip/upload to Google Drive error:", err);
+    const msg =
+      err?.response?.data?.message ||
+      "Không thể nén và tải thư mục lên Google Drive. Vui lòng kiểm tra lại cấu hình Google Drive trên máy chủ.";
+    resourceLinkWarning.value = `⚠️ ${msg}`;
+    resourceLinkSeverity.value = "error";
+    showToast(msg);
+  } finally {
+    isUploadingDocument.value = false;
+    documentUploadStatusText.value = "";
+    target.value = "";
+  }
 }
 
 async function onImageFileSelected(e: Event) {

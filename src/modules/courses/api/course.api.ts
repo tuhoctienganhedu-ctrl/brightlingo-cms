@@ -174,7 +174,7 @@ export const courseApi = {
     const res = await apiService.post(
       "/upload/document-from-url",
       { url },
-      { timeout: 120000 },
+      { timeout: 180000 },
     );
     return res.data;
   },

@@ -589,7 +589,7 @@
               class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] font-mono outline-none transition-colors"
             />
             <span class="text-[13px] font-normal text-[#4C5A60]">
-              Hỗ trợ tải PDF/ZIP/cả thư mục từ máy lên Cloudflare R2, hoặc dán link file Google Drive / PDF ngoài (tự lưu về Cloudflare R2).
+              Hỗ trợ tải PDF/ZIP/cả thư mục từ máy lên Cloudflare R2, hoặc dán link file / thư mục Google Drive công khai (tự nén &amp; lưu về Cloudflare R2).
             </span>
 
             <!-- Cảnh báo CHỈ hiện khi admin dán link cả thư mục (Folder) -->
@@ -1231,7 +1231,7 @@ const isResourceLinkFolder = computed(() => {
 
 const canManualMirrorToR2 = computed(() => {
   const raw = (form.resourceLink || "").trim();
-  if (!raw || isResourceLinkFolder.value) return false;
+  if (!raw) return false;
   if (!/^https?:\/\//i.test(raw)) return false;
   if (raw.includes(".r2.dev/") || raw.includes("/uploads/")) return false;
   return true;
@@ -1257,7 +1257,11 @@ async function mirrorExternalLinkToR2(isManual = false) {
   documentMirrorHint.value = null;
   documentMirrorSeverity.value = "warning";
   if (isManual) {
-    showToast("Đang tải tệp từ đường dẫn về Cloudflare R2...");
+    showToast(
+      isResourceLinkFolder.value
+        ? "Đang đọc & nén thư mục Google Drive lên Cloudflare R2..."
+        : "Đang tải tệp từ đường dẫn về Cloudflare R2...",
+    );
   }
 
   try {
@@ -1267,11 +1271,15 @@ async function mirrorExternalLinkToR2(isManual = false) {
       lastMirroredAttemptUrl.value = res.url;
       documentMirrorHint.value = null;
       documentMirrorSeverity.value = "warning";
-      showToast("Đã tự động đẩy tài liệu từ đường dẫn sang Cloudflare R2!");
+      showToast("Đã tự động lưu tài liệu về Cloudflare R2 thành công!");
     } else if (res.isFolder) {
       if (res.isRestricted && res.reason) {
         documentMirrorHint.value = res.reason;
         documentMirrorSeverity.value = "error";
+        showToast(res.reason);
+      } else if (res.reason && isManual) {
+        documentMirrorHint.value = res.reason;
+        documentMirrorSeverity.value = "warning";
         showToast(res.reason);
       }
     } else if (res.reason) {

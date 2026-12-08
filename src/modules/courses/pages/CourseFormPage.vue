@@ -1237,7 +1237,7 @@ const canManualMirrorToR2 = computed(() => {
   return true;
 });
 
-async function mirrorExternalLinkToR2(isManual = false) {
+async function mirrorExternalLinkToR2(isManual = false, silentToast = false) {
   const raw = (form.resourceLink || "").trim();
   const isCheckableExternalUrl =
     Boolean(raw) &&
@@ -1250,13 +1250,19 @@ async function mirrorExternalLinkToR2(isManual = false) {
     documentMirrorSeverity.value = "warning";
     return;
   }
-  if (!isManual && raw === lastMirroredAttemptUrl.value) return;
+  if (
+    !isManual &&
+    raw === lastMirroredAttemptUrl.value &&
+    documentMirrorSeverity.value !== "error"
+  ) {
+    return;
+  }
 
   lastMirroredAttemptUrl.value = raw;
   isMirroringDocument.value = true;
   documentMirrorHint.value = null;
   documentMirrorSeverity.value = "warning";
-  if (isManual) {
+  if (isManual && !silentToast) {
     showToast(
       isResourceLinkFolder.value
         ? "Đang đọc & nén thư mục Google Drive lên Cloudflare R2..."
@@ -1271,21 +1277,23 @@ async function mirrorExternalLinkToR2(isManual = false) {
       lastMirroredAttemptUrl.value = res.url;
       documentMirrorHint.value = null;
       documentMirrorSeverity.value = "warning";
-      showToast("Đã tự động lưu tài liệu về Cloudflare R2 thành công!");
+      if (!silentToast) {
+        showToast("Đã tự động lưu tài liệu về Cloudflare R2 thành công!");
+      }
     } else if (res.isFolder) {
       if (res.isRestricted && res.reason) {
         documentMirrorHint.value = res.reason;
         documentMirrorSeverity.value = "error";
-        showToast(res.reason);
+        if (!silentToast) showToast(res.reason);
       } else if (res.reason && isManual) {
         documentMirrorHint.value = res.reason;
         documentMirrorSeverity.value = "warning";
-        showToast(res.reason);
+        if (!silentToast) showToast(res.reason);
       }
     } else if (res.reason) {
       documentMirrorHint.value = res.reason;
       documentMirrorSeverity.value = res.isRestricted ? "error" : "warning";
-      if (isManual || res.isRestricted) {
+      if (!silentToast && (isManual || res.isRestricted)) {
         showToast(res.reason);
       }
     }
@@ -1295,7 +1303,7 @@ async function mirrorExternalLinkToR2(isManual = false) {
       "⚠️ Cảnh báo: Link này sau khi khách thanh toán xong có thể KHÔNG tải được. Vui lòng kiểm tra lại link hoặc tải tệp lên Cloudflare R2.";
     documentMirrorHint.value = msg;
     documentMirrorSeverity.value = "error";
-    if (isManual) showToast(msg);
+    if (isManual && !silentToast) showToast(msg);
   } finally {
     isMirroringDocument.value = false;
   }
@@ -1501,6 +1509,10 @@ const generatedSchemaJson = computed(() => {
 
 // Load Course Data for Editing
 async function loadCourse() {
+  documentMirrorHint.value = null;
+  documentMirrorSeverity.value = "warning";
+  lastMirroredAttemptUrl.value = "";
+
   if (!isEdit.value) {
     // Khởi tạo form rỗng mặc định ở trạng thái Nháp & ưu tiên EBOOK
     form.productType = "EBOOK";
@@ -1577,6 +1589,10 @@ async function loadCourse() {
       }
 
       lastSavedText.value = "Đã nạp dữ liệu từ hệ thống";
+
+      if (canManualMirrorToR2.value) {
+        void mirrorExternalLinkToR2(false, true);
+      }
     }
   } catch (err) {
     console.error("Không thể tải thông tin khóa học:", err);

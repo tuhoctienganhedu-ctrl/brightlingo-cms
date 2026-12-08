@@ -532,51 +532,17 @@
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="resource-link-input" class="font-medium text-[15px]">
-                {{ form.productType === 'EBOOK' ? 'Link tải Ebook & quà tặng (Google Drive / PDF / Cloudflare R2) *' : 'Link Google Drive / Tài liệu khóa học *' }}
+                {{ form.productType === 'EBOOK' ? 'Link tải Ebook & quà tặng (Google Drive / PDF) *' : 'Link Google Drive / Tài liệu khóa học *' }}
               </label>
-              <div class="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  @click="triggerDocumentUpload"
-                  :disabled="isUploadingDocument || isMirroringDocument"
-                  class="text-[13px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer flex items-center gap-1 disabled:opacity-60"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
-                  <span>{{ documentUploadStatusText || 'Tải PDF / ZIP lên Cloudflare R2' }}</span>
-                </button>
-                <button
-                  type="button"
-                  @click="triggerFolderUpload"
-                  :disabled="isUploadingDocument || isMirroringDocument"
-                  class="text-[13px] font-semibold text-[#B45309] hover:underline cursor-pointer flex items-center gap-1 disabled:opacity-60"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-                  <span>Chọn cả thư mục (tự nén &amp; đẩy Cloudflare R2)</span>
-                </button>
-                <button
-                  v-if="canManualMirrorToR2"
-                  type="button"
-                  @click="mirrorExternalLinkToR2(true)"
-                  :disabled="isUploadingDocument || isMirroringDocument"
-                  class="text-[13px] font-semibold text-[#0F766E] hover:underline cursor-pointer disabled:opacity-60"
-                >
-                  {{ isMirroringDocument ? 'Đang lưu sang Cloudflare R2...' : 'Đẩy link này lên Cloudflare R2' }}
-                </button>
-                <input
-                  ref="documentFileInput"
-                  type="file"
-                  accept=".pdf,.zip,.rar,.epub,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp3,.m4a,.mp4"
-                  class="hidden"
-                  @change="onDocumentFileSelected"
-                />
-                <input
-                  ref="folderUploadInput"
-                  type="file"
-                  multiple
-                  class="hidden"
-                  @change="onFolderSelected"
-                />
-              </div>
+              <button
+                v-if="canCheckResourceLink"
+                type="button"
+                @click="checkResourceLinkAccessNow(true)"
+                :disabled="isCheckingResourceLink"
+                class="text-[13px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer disabled:opacity-60"
+              >
+                {{ isCheckingResourceLink ? 'Đang kiểm tra quyền link...' : 'Kiểm tra quyền link' }}
+              </button>
             </div>
 
             <input
@@ -585,40 +551,22 @@
               type="url"
               required
               @blur="onResourceLinkBlur"
-              placeholder="https://drive.google.com/file/d/... hoặc tải PDF / thư mục lên Cloudflare R2 ở trên"
+              placeholder="https://drive.google.com/drive/folders/... hoặc https://drive.google.com/file/d/..."
               class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] font-mono outline-none transition-colors"
             />
             <span class="text-[13px] font-normal text-[#4C5A60]">
-              Hỗ trợ tải PDF/ZIP/cả thư mục từ máy lên Cloudflare R2, hoặc dán link file / thư mục Google Drive công khai (tự nén &amp; lưu về Cloudflare R2).
+              Dán link file hoặc thư mục Google Drive đã bật quyền “Bất kỳ ai có đường liên kết – Người xem”. Hệ thống tải trực tiếp từ Google Drive về máy khách (không lưu tài liệu lên Cloudflare R2).
             </span>
 
-            <!-- Cảnh báo CHỈ hiện khi admin dán link cả thư mục (Folder) -->
             <div
-              v-if="isResourceLinkFolder"
-              class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-[13px] text-amber-900 leading-relaxed"
-            >
-              <p class="m-0 font-semibold text-amber-950">
-                ⚠️ Bạn đang dán link Thư mục (Folder)
-              </p>
-              <ul class="m-0 mt-1.5 pl-5 space-y-1">
-                <li>
-                  Link này sau khi khách thanh toán xong sẽ <strong>mở trang thư mục Google Drive</strong> để xem/tải từng file, <strong>KHÔNG tự tải cả thư mục về máy ngay được</strong>.
-                </li>
-                <li>
-                  <strong>Nếu muốn khách tải trọn bộ về máy:</strong> hãy bấm nút <strong>“Chọn cả thư mục (tự nén &amp; đẩy Cloudflare R2)”</strong> hoặc <strong>“Tải PDF / ZIP lên Cloudflare R2”</strong> ở ngay phía trên.
-                </li>
-              </ul>
-            </div>
-
-            <div
-              v-if="documentMirrorHint && (!isResourceLinkFolder || documentMirrorSeverity === 'error')"
+              v-if="resourceLinkWarning"
               :class="
-                documentMirrorSeverity === 'error'
+                resourceLinkSeverity === 'error'
                   ? 'rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-3 text-[13px] font-medium text-rose-900 leading-relaxed'
                   : 'rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-[13px] font-medium text-amber-900 leading-relaxed'
               "
             >
-              {{ documentMirrorHint }}
+              {{ resourceLinkWarning }}
             </div>
           </div>
 
@@ -985,7 +933,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import JSZip from "jszip";
 import { courseApi } from "../api/course.api";
 import { getFrontendPageUrl } from "@/shared/utils";
 import type { CourseCategory, CourseBenefit, CourseSection } from "../types/course.types";
@@ -1009,19 +956,17 @@ const mainKeyword = ref("");
 const imageAlt = ref("");
 const lastSavedText = ref("Chưa lưu thay đổi");
 
-// File upload states & handlers (Tải từ laptop lên CMS)
+// File upload states & handlers (Ảnh & Video giới thiệu tải từ laptop lên Cloudflare R2)
 const imageFileInput = ref<HTMLInputElement | null>(null);
 const videoFileInput = ref<HTMLInputElement | null>(null);
-const documentFileInput = ref<HTMLInputElement | null>(null);
-const folderUploadInput = ref<HTMLInputElement | null>(null);
 const isUploadingImage = ref(false);
 const isUploadingVideo = ref(false);
-const isUploadingDocument = ref(false);
-const isMirroringDocument = ref(false);
-const documentUploadStatusText = ref("");
-const documentMirrorHint = ref<string | null>(null);
-const documentMirrorSeverity = ref<"warning" | "error">("warning");
-const lastMirroredAttemptUrl = ref("");
+
+// Kiểm tra quyền truy cập link Google Drive / tài liệu (chỉ đọc, không lưu tài liệu lên Cloudflare R2)
+const isCheckingResourceLink = ref(false);
+const resourceLinkWarning = ref<string | null>(null);
+const resourceLinkSeverity = ref<"warning" | "error">("warning");
+const lastCheckedResourceUrl = ref("");
 
 function triggerImageUpload() {
   imageFileInput.value?.click();
@@ -1029,121 +974,6 @@ function triggerImageUpload() {
 
 function triggerVideoUpload() {
   videoFileInput.value?.click();
-}
-
-function triggerDocumentUpload() {
-  documentFileInput.value?.click();
-}
-
-function triggerFolderUpload() {
-  const input = folderUploadInput.value as (HTMLInputElement & { webkitdirectory?: boolean }) | null;
-  if (!input) return;
-  input.webkitdirectory = true;
-  input.click();
-}
-
-async function onDocumentFileSelected(e: Event) {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-
-  isUploadingDocument.value = true;
-  documentMirrorHint.value = null;
-  documentUploadStatusText.value = `Đang tải "${file.name}" lên Cloudflare R2...`;
-  showToast(`Đang tải "${file.name}" lên Cloudflare R2...`);
-  try {
-    const res = await courseApi.uploadDocument(file, (pct) => {
-      documentUploadStatusText.value = `Đang tải lên Cloudflare R2 (${pct}%)...`;
-    });
-    form.resourceLink = res.url;
-    lastMirroredAttemptUrl.value = res.url;
-    showToast("Đã tải tệp tài liệu lên Cloudflare R2 thành công!");
-  } catch (err: any) {
-    console.error("Upload document error:", err);
-    const msg = err?.response?.data?.message || "Không thể tải tệp lên Cloudflare R2. Kiểm tra định dạng hoặc dung lượng (tối đa 200MB).";
-    showToast(msg);
-  } finally {
-    isUploadingDocument.value = false;
-    documentUploadStatusText.value = "";
-    target.value = "";
-  }
-}
-
-async function onFolderSelected(e: Event) {
-  const target = e.target as HTMLInputElement;
-  const rawFiles = Array.from(target.files || []).filter((file) => {
-    const name = file.name.toLowerCase();
-    return name !== ".ds_store" && name !== "thumbs.db";
-  });
-  if (rawFiles.length === 0) {
-    target.value = "";
-    return;
-  }
-
-  const totalRawBytes = rawFiles.reduce((acc, f) => acc + f.size, 0);
-  if (totalRawBytes > 250 * 1024 * 1024) {
-    showToast("Tổng dung lượng thư mục quá lớn (>250MB). Vui lòng chia nhỏ hoặc bỏ bớt video nặng.");
-    target.value = "";
-    return;
-  }
-
-  isUploadingDocument.value = true;
-  documentMirrorHint.value = null;
-  documentUploadStatusText.value = `Đang nén ${rawFiles.length} tệp thành .zip...`;
-  showToast(`Đang nén ${rawFiles.length} tệp trong thư mục thành .zip...`);
-
-  try {
-    const zip = new JSZip();
-    let rootFolderName = "";
-    for (const file of rawFiles) {
-      const relPath = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
-      if (!rootFolderName && relPath.includes("/")) {
-        rootFolderName = relPath.split("/")[0] || "";
-      }
-      zip.file(relPath, file);
-    }
-
-    const zipBlob = await zip.generateAsync(
-      {
-        type: "blob",
-        compression: "DEFLATE",
-        compressionOptions: { level: 6 },
-      },
-      (meta) => {
-        documentUploadStatusText.value = `Đang nén ZIP (${Math.round(meta.percent)}%)...`;
-      },
-    );
-
-    if (zipBlob.size > 200 * 1024 * 1024) {
-      showToast("File .zip sau khi nén vượt quá 200MB. Vui lòng giảm dung lượng tệp.");
-      return;
-    }
-
-    const rawBaseName = (form.slug || rootFolderName || "tai-lieu-engnest")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-zA-Z0-9_-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    const zipFile = new File([zipBlob], `${rawBaseName || "tai-lieu-engnest"}.zip`, {
-      type: "application/zip",
-    });
-
-    documentUploadStatusText.value = "Đang đẩy file .zip lên Cloudflare R2...";
-    const res = await courseApi.uploadDocument(zipFile, (pct) => {
-      documentUploadStatusText.value = `Đang đẩy .zip lên Cloudflare R2 (${pct}%)...`;
-    });
-    form.resourceLink = res.url;
-    lastMirroredAttemptUrl.value = res.url;
-    showToast(`Đã nén xong thư mục (${rawFiles.length} tệp) và đẩy lên Cloudflare R2 thành công!`);
-  } catch (err: any) {
-    console.error("Folder zip/upload error:", err);
-    const msg = err?.response?.data?.message || "Không thể nén và tải thư mục lên Cloudflare R2. Vui lòng thử lại.";
-    showToast(msg);
-  } finally {
-    isUploadingDocument.value = false;
-    documentUploadStatusText.value = "";
-    target.value = "";
-  }
 }
 
 async function onImageFileSelected(e: Event) {
@@ -1211,106 +1041,68 @@ const form = reactive({
   originalPrice: 0,
   image: "",
   videoUrl: "",
-  resourceLink: "https://pub-7882fb2772604ee8b8c80f6aa7e66d0a.r2.dev/documents/engnest-tieng-anh-giao-tiep-co-ban.pdf",
+  resourceLink: "",
   status: "DRAFT",
   isFeatured: false,
   seoTitle: "",
   seoDescription: "",
 });
 
-const isResourceLinkFolder = computed(() => {
-  const raw = (form.resourceLink || "").trim().toLowerCase();
-  if (!raw) return false;
-  return (
-    (raw.includes("drive.google.com") &&
-      (raw.includes("/folders/") || raw.includes("/folderview"))) ||
-    raw.includes("dropbox.com/sh/") ||
-    raw.includes("1drv.ms/f/")
-  );
+const canCheckResourceLink = computed(() => {
+  const raw = (form.resourceLink || "").trim();
+  return Boolean(raw) && /^https?:\/\//i.test(raw);
 });
 
-const canManualMirrorToR2 = computed(() => {
+async function checkResourceLinkAccessNow(isManual = false, silentToast = false) {
   const raw = (form.resourceLink || "").trim();
-  if (!raw) return false;
-  if (!/^https?:\/\//i.test(raw)) return false;
-  if (raw.includes(".r2.dev/") || raw.includes("/uploads/")) return false;
-  return true;
-});
-
-async function mirrorExternalLinkToR2(isManual = false, silentToast = false) {
-  const raw = (form.resourceLink || "").trim();
-  const isCheckableExternalUrl =
-    Boolean(raw) &&
-    /^https?:\/\//i.test(raw) &&
-    !raw.includes(".r2.dev/") &&
-    !raw.includes("/uploads/");
-
-  if (!isCheckableExternalUrl || (isManual && !canManualMirrorToR2.value)) {
-    documentMirrorHint.value = null;
-    documentMirrorSeverity.value = "warning";
+  if (!raw || !/^https?:\/\//i.test(raw)) {
+    resourceLinkWarning.value = null;
+    resourceLinkSeverity.value = "warning";
     return;
   }
   if (
     !isManual &&
-    raw === lastMirroredAttemptUrl.value &&
-    documentMirrorSeverity.value !== "error"
+    raw === lastCheckedResourceUrl.value &&
+    resourceLinkSeverity.value !== "error"
   ) {
     return;
   }
 
-  lastMirroredAttemptUrl.value = raw;
-  isMirroringDocument.value = true;
-  documentMirrorHint.value = null;
-  documentMirrorSeverity.value = "warning";
-  if (isManual && !silentToast) {
-    showToast(
-      isResourceLinkFolder.value
-        ? "Đang đọc & nén thư mục Google Drive lên Cloudflare R2..."
-        : "Đang tải tệp từ đường dẫn về Cloudflare R2...",
-    );
-  }
+  lastCheckedResourceUrl.value = raw;
+  isCheckingResourceLink.value = true;
+  resourceLinkWarning.value = null;
+  resourceLinkSeverity.value = "warning";
 
   try {
-    const res = await courseApi.mirrorDocumentFromUrl(raw);
-    if (res.mirrored && res.url) {
-      form.resourceLink = res.url;
-      lastMirroredAttemptUrl.value = res.url;
-      documentMirrorHint.value = null;
-      documentMirrorSeverity.value = "warning";
-      if (!silentToast) {
-        showToast("Đã tự động lưu tài liệu về Cloudflare R2 thành công!");
+    const res = await courseApi.checkResourceLink(raw);
+    if (res.severity === "ok" || !res.warning) {
+      resourceLinkWarning.value = null;
+      resourceLinkSeverity.value = "warning";
+      if (isManual && !silentToast) {
+        showToast("Link tài liệu hợp lệ — khách thanh toán xong có thể tải trực tiếp về máy!");
       }
-    } else if (res.isFolder) {
-      if (res.isRestricted && res.reason) {
-        documentMirrorHint.value = res.reason;
-        documentMirrorSeverity.value = "error";
-        if (!silentToast) showToast(res.reason);
-      } else if (res.reason && isManual) {
-        documentMirrorHint.value = res.reason;
-        documentMirrorSeverity.value = "warning";
-        if (!silentToast) showToast(res.reason);
-      }
-    } else if (res.reason) {
-      documentMirrorHint.value = res.reason;
-      documentMirrorSeverity.value = res.isRestricted ? "error" : "warning";
-      if (!silentToast && (isManual || res.isRestricted)) {
-        showToast(res.reason);
-      }
+      return;
+    }
+
+    resourceLinkWarning.value = res.warning;
+    resourceLinkSeverity.value = res.severity === "error" ? "error" : "warning";
+    if (!silentToast && (isManual || res.severity === "error")) {
+      showToast(res.warning);
     }
   } catch (err: any) {
     const msg =
       err?.response?.data?.message ||
-      "⚠️ Cảnh báo: Link này sau khi khách thanh toán xong có thể KHÔNG tải được. Vui lòng kiểm tra lại link hoặc tải tệp lên Cloudflare R2.";
-    documentMirrorHint.value = msg;
-    documentMirrorSeverity.value = "error";
+      "⚠️ Cảnh báo: Link này sau khi khách thanh toán xong có thể KHÔNG tải được. Vui lòng kiểm tra lại quyền chia sẻ Google Drive.";
+    resourceLinkWarning.value = msg;
+    resourceLinkSeverity.value = "error";
     if (isManual && !silentToast) showToast(msg);
   } finally {
-    isMirroringDocument.value = false;
+    isCheckingResourceLink.value = false;
   }
 }
 
 function onResourceLinkBlur() {
-  mirrorExternalLinkToR2(false);
+  void checkResourceLinkAccessNow(false);
 }
 
 const filteredCategories = computed(() => {
@@ -1509,9 +1301,9 @@ const generatedSchemaJson = computed(() => {
 
 // Load Course Data for Editing
 async function loadCourse() {
-  documentMirrorHint.value = null;
-  documentMirrorSeverity.value = "warning";
-  lastMirroredAttemptUrl.value = "";
+  resourceLinkWarning.value = null;
+  resourceLinkSeverity.value = "warning";
+  lastCheckedResourceUrl.value = "";
 
   if (!isEdit.value) {
     // Khởi tạo form rỗng mặc định ở trạng thái Nháp & ưu tiên EBOOK
@@ -1524,7 +1316,7 @@ async function loadCourse() {
     form.originalPrice = 0;
     form.image = "";
     form.videoUrl = "";
-    form.resourceLink = "https://pub-7882fb2772604ee8b8c80f6aa7e66d0a.r2.dev/documents/engnest-tieng-anh-giao-tiep-co-ban.pdf";
+    form.resourceLink = "";
     form.status = "DRAFT";
     form.seoTitle = "";
     form.seoDescription = "";
@@ -1554,7 +1346,7 @@ async function loadCourse() {
       form.originalPrice = data.originalPrice || data.original_price || data.price;
       form.image = data.image || data.thumbnail || "";
       form.videoUrl = data.videoUrl || data.video_url || "";
-      form.resourceLink = data.resourceLink || data.resource_link || "https://pub-7882fb2772604ee8b8c80f6aa7e66d0a.r2.dev/documents/engnest-tieng-anh-giao-tiep-co-ban.pdf";
+      form.resourceLink = data.resourceLink || data.resource_link || "";
       form.status = String(data.status || "PUBLISHED").toUpperCase();
       form.isFeatured = Boolean(data.isFeatured);
       form.seoTitle = data.seoTitle || data.seo_title || data.title || "";
@@ -1590,8 +1382,8 @@ async function loadCourse() {
 
       lastSavedText.value = "Đã nạp dữ liệu từ hệ thống";
 
-      if (canManualMirrorToR2.value) {
-        void mirrorExternalLinkToR2(false, true);
+      if (canCheckResourceLink.value) {
+        void checkResourceLinkAccessNow(false, true);
       }
     }
   } catch (err) {
@@ -1649,8 +1441,8 @@ async function handleSave() {
     return;
   }
 
-  if (canManualMirrorToR2.value || isResourceLinkFolder.value) {
-    await mirrorExternalLinkToR2(false);
+  if (canCheckResourceLink.value) {
+    await checkResourceLinkAccessNow(false);
   }
 
   isSubmitting.value = true;

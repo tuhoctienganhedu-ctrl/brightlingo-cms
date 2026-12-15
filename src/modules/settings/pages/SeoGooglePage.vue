@@ -344,7 +344,7 @@
               <input
                 v-model="form.primary_domain"
                 type="text"
-                placeholder="https://engnest.vn"
+                placeholder="https://www.tienganhtainha.com"
                 class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-[10px] px-3.5 text-[16px] bg-white text-[#1D2A2E] outline-none transition-colors"
               />
             </label>
@@ -842,7 +842,7 @@ const isUploadingOg = ref(false);
 const isUploadingFavicon = ref(false);
 
 const cleanDomain = computed(() => {
-  return (form.primary_domain || "https://engnest.vn").replace(/\/$/, "");
+  return (form.primary_domain || "https://www.tienganhtainha.com").replace(/\/$/, "");
 });
 
 const bareDomain = computed(() => {

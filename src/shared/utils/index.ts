@@ -54,7 +54,7 @@ export function getErrorMessage(
 }
 
 const DEV_FRONTEND_URL = "http://localhost:3000";
-const PROD_FRONTEND_URL = "https://brightlingo-fe.vercel.app";
+const PROD_FRONTEND_URL = "https://www.tienganhtainha.com";
 
 /**
  * URL website khách hàng (VITE_FRONTEND_URL), dùng cho nút "Xem trang", preview và copy link.

@@ -619,7 +619,7 @@ function getCoursePublicUrl(course: Course): string {
 }
 
 function getProductDisplayUrl(course: Course): string {
-  return `engnest.vn${getProductDetailPath(course)}`;
+  return `www.tienganhtainha.com${getProductDetailPath(course)}`;
 }
 
 // Clipboard copy

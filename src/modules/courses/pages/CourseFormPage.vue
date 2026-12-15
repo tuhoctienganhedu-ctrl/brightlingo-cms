@@ -1217,7 +1217,7 @@ const productRouteSegment = computed(() =>
   form.productType === "EBOOK" ? "ebook" : "khoa-hoc",
 );
 
-const frontendHostLabel = "engnest.vn";
+const frontendHostLabel = "www.tienganhtainha.com";
 
 const canonicalUrl = computed(() => {
   return `https://${frontendHostLabel}/${productRouteSegment.value}/${form.slug || ""}`;
@@ -1285,7 +1285,7 @@ const generatedSchemaJson = computed(() => {
       provider: {
         "@type": "Organization",
         name: "EngNest",
-        sameAs: "https://engnest.vn",
+        sameAs: "https://www.tienganhtainha.com",
       },
       offers: {
         "@type": "Offer",

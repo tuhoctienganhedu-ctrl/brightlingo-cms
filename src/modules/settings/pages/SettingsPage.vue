@@ -996,23 +996,12 @@ onMounted(() => {
             3. Liên kết, mạng xã hội &amp; cộng đồng
           </h2>
           <p class="text-[12px] text-[#7A878D] mt-0.5">
-            Zalo &amp; Fanpage hiển thị ở footer/liên hệ. Riêng Link cộng đồng học viên chỉ mở khóa sau khi khách thanh toán xong (màn hình thành công &amp; email bàn giao).
+            Fanpage hiển thị ở footer/liên hệ. Riêng Link cộng đồng học viên chỉ mở khóa sau khi khách thanh toán xong (màn hình thành công &amp; email bàn giao).
           </p>
         </div>
 
         <!-- Row 1 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div>
-            <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
-              Zalo (số hoặc link Zalo OA)
-            </label>
-            <input
-              v-model="form.zalo_url"
-              type="text"
-              placeholder="https://zalo.me/..."
-              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
-            />
-          </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
               Fanpage Facebook
@@ -1106,43 +1095,6 @@ onMounted(() => {
               v-model="form.working_hours"
               type="text"
               placeholder="8:00–21:00 hằng ngày"
-              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
-            />
-          </div>
-        </div>
-
-        <!-- Row 4 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-3.5">
-          <div>
-            <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
-              Tên công ty / hộ kinh doanh
-            </label>
-            <input
-              v-model="form.company_name"
-              type="text"
-              placeholder="Hộ kinh doanh Giáo dục EngNest"
-              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
-            />
-          </div>
-          <div>
-            <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
-              Mã số thuế
-            </label>
-            <input
-              v-model="form.tax_id"
-              type="text"
-              placeholder="010xxxxxxx"
-              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
-            />
-          </div>
-          <div>
-            <label class="block text-[12px] font-semibold text-[#1D2A2E] mb-1.5">
-              Địa chỉ
-            </label>
-            <input
-              v-model="form.company_address"
-              type="text"
-              placeholder="Cầu Giấy, Hà Nội"
               class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px] text-[#1D2A2E] focus:outline-none focus:border-[#0B6E6E]"
             />
           </div>

@@ -211,6 +211,62 @@
               </span>
             </div>
           </div>
+
+          <div class="border-t border-[#EFEBE4] pt-4 flex flex-col gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+              <label class="flex flex-col gap-1.5 font-medium text-[15px]">
+                Nhãn ưu đãi / khuyến mãi
+                <select
+                  v-model="promoLabelSelection"
+                  @change="onPromoPresetChange"
+                  class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3 text-[15px] bg-white outline-none transition-colors"
+                >
+                  <option v-for="preset in PROMO_LABEL_PRESETS" :key="preset" :value="preset">
+                    {{ preset }}
+                  </option>
+                  <option :value="CUSTOM_PROMO_OPTION">Khác (tự nhập)...</option>
+                </select>
+                <span class="text-[12.5px] font-normal text-[#4C5A60]">
+                  Hiển thị cạnh giá bán khi Giá gốc cao hơn Giá bán (giúp rõ ngữ cảnh ưu đãi khi duyệt quảng cáo).
+                </span>
+              </label>
+
+              <label
+                v-if="promoLabelSelection === CUSTOM_PROMO_OPTION"
+                class="flex flex-col gap-1.5 font-medium text-[15px]"
+              >
+                Nhập nhãn tùy chỉnh (tối đa 120 ký tự)
+                <input
+                  v-model="customPromoLabel"
+                  type="text"
+                  maxlength="120"
+                  @input="onCustomPromoInput"
+                  placeholder="VD: Ưu đãi tháng 12"
+                  class="h-12 border-[1.5px] border-[#D8D2C7] focus:border-[#0B6E6E] rounded-xl px-3.5 text-[15px] outline-none transition-colors"
+                />
+                <span class="text-[12.5px] font-normal text-[#4C5A60]">
+                  Để trống hệ thống tự dùng mặc định “Ưu đãi ra mắt:”.
+                </span>
+              </label>
+            </div>
+
+            <div class="rounded-xl bg-[#FAF7F2] border border-[#E5E0D7] px-4 py-2.5 text-[14px] text-[#1D2A2E] flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span class="text-[#4C5A60]">Xem trước hiển thị:</span>
+              <template v-if="savingsAmount > 0">
+                <strong class="text-[#B4531A]">
+                  {{ promoPreviewLabel }} {{ formatVND(form.price) }}
+                </strong>
+                <span class="text-[#4C5A60]">·</span>
+                <span class="text-[#4C5A60]">(Giá gốc {{ formatVND(form.originalPrice) }})</span>
+              </template>
+              <template v-else>
+                <strong class="text-[#B4531A]">{{ formatVND(form.price) }}</strong>
+                <span class="text-[12.5px] text-[#4C5A60]">
+                  (Chỉ hiện nhãn ưu đãi khi Giá gốc lớn hơn Giá bán)
+                </span>
+              </template>
+            </div>
+          </div>
         </section>
 
         <!-- 3. Hình ảnh & video -->
@@ -1027,6 +1083,30 @@ function showToast(msg: string) {
   }, 2800);
 }
 
+// Nhãn ưu đãi / khuyến mãi preset & tự nhập
+const PROMO_LABEL_PRESETS = [
+  "Ưu đãi ra mắt",
+  "Khuyến mãi",
+  "Ưu đãi đặc biệt",
+  "Ưu đãi có thời hạn",
+  "Giảm giá mở bán",
+  "Ưu đãi tri ân",
+] as const;
+const DEFAULT_PROMO_PRESET = PROMO_LABEL_PRESETS[0];
+const CUSTOM_PROMO_OPTION = "__CUSTOM__";
+
+const promoLabelSelection = ref<string>(DEFAULT_PROMO_PRESET);
+const customPromoLabel = ref<string>("");
+
+function normalizePromoBase(raw?: string | null): string {
+  return (raw || "").trim().replace(/:+$/, "").trim();
+}
+
+function formatPromoLabelWithColon(raw?: string | null): string {
+  const base = normalizePromoBase(raw);
+  return `${base || DEFAULT_PROMO_PRESET}:`;
+}
+
 // Form state (Mặc định ưu tiên EBOOK khi tạo mới)
 const form = reactive({
   id: "",
@@ -1039,6 +1119,7 @@ const form = reactive({
   description: "",
   price: 0,
   originalPrice: 0,
+  promoLabel: DEFAULT_PROMO_PRESET as string,
   image: "",
   videoUrl: "",
   resourceLink: "",
@@ -1046,6 +1127,51 @@ const form = reactive({
   isFeatured: false,
   seoTitle: "",
   seoDescription: "",
+});
+
+function syncPromoLabelControls(raw?: string | null) {
+  const trimmed = (raw || "").trim();
+  const base = normalizePromoBase(trimmed);
+  if (!base) {
+    promoLabelSelection.value = DEFAULT_PROMO_PRESET;
+    customPromoLabel.value = "";
+    form.promoLabel = DEFAULT_PROMO_PRESET;
+    return;
+  }
+  const matchedPreset = PROMO_LABEL_PRESETS.find(
+    (preset) => preset.toLowerCase() === base.toLowerCase(),
+  );
+  if (matchedPreset) {
+    promoLabelSelection.value = matchedPreset;
+    customPromoLabel.value = "";
+    form.promoLabel = matchedPreset;
+  } else {
+    promoLabelSelection.value = CUSTOM_PROMO_OPTION;
+    customPromoLabel.value = trimmed;
+    form.promoLabel = trimmed;
+  }
+}
+
+function onPromoPresetChange() {
+  if (promoLabelSelection.value === CUSTOM_PROMO_OPTION) {
+    form.promoLabel = customPromoLabel.value.trim();
+  } else {
+    form.promoLabel = promoLabelSelection.value;
+  }
+}
+
+function onCustomPromoInput() {
+  if (promoLabelSelection.value === CUSTOM_PROMO_OPTION) {
+    form.promoLabel = customPromoLabel.value;
+  }
+}
+
+const promoPreviewLabel = computed(() => {
+  const currentVal =
+    promoLabelSelection.value === CUSTOM_PROMO_OPTION
+      ? customPromoLabel.value
+      : promoLabelSelection.value;
+  return formatPromoLabelWithColon(currentVal);
 });
 
 const canCheckResourceLink = computed(() => {
@@ -1314,6 +1440,7 @@ async function loadCourse() {
     form.duration = "";
     form.price = 0;
     form.originalPrice = 0;
+    syncPromoLabelControls(DEFAULT_PROMO_PRESET);
     form.image = "";
     form.videoUrl = "";
     form.resourceLink = "";
@@ -1344,6 +1471,7 @@ async function loadCourse() {
       form.description = data.description || "";
       form.price = data.price || 0;
       form.originalPrice = data.originalPrice || data.original_price || data.price;
+      syncPromoLabelControls(data.promoLabel ?? data.promo_label ?? DEFAULT_PROMO_PRESET);
       form.image = data.image || data.thumbnail || "";
       form.videoUrl = data.videoUrl || data.video_url || "";
       form.resourceLink = data.resourceLink || data.resource_link || "";
@@ -1447,8 +1575,14 @@ async function handleSave() {
 
   isSubmitting.value = true;
   try {
+    const resolvedPromoPayload =
+      promoLabelSelection.value === CUSTOM_PROMO_OPTION
+        ? customPromoLabel.value.trim().slice(0, 120)
+        : promoLabelSelection.value;
+
     const payload = {
       ...form,
+      promoLabel: resolvedPromoPayload,
       benefits: benefits.value,
       curriculum: {
         summary: form.tagBadge,

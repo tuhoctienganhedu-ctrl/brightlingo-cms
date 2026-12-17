@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { settingsApi } from "../api/settings.api";
-import { createDefaultLandingContent } from "../data/landing-content.defaults";
-import type { LandingContentConfig } from "../types/landing-content.types";
+import { buildLegacyPreviewSections } from "../data/landing-content.defaults";
+import type {
+  BookChapterItem,
+  LandingContentConfig,
+  PreviewSectionItem,
+} from "../types/landing-content.types";
 import type { Course } from "@/modules/courses/types/course.types";
 
 type EditorGroupKey =
@@ -92,13 +96,138 @@ const activeUploadFeedbackId = ref<string | null>(null);
 
 const formatTwoDigits = (num: number): string => String(num).padStart(2, "0");
 
-const handleResetDefaults = () => {
+const activeGroupMeta = computed(
+  () => EDITOR_GROUPS.find((g) => g.key === activeGroup.value) ?? EDITOR_GROUPS[0],
+);
+
+const handleClearCurrentGroup = () => {
+  const groupMeta = activeGroupMeta.value;
+  const groupLabel = groupMeta
+    ? `${groupMeta.orderNumber}. ${groupMeta.title}`
+    : activeGroup.value;
   const confirmed = window.confirm(
-    "Khôi phục toàn bộ nội dung Trang chủ về bộ mặc định “Tôi tự học tiếng Anh”? Các chỉnh sửa chưa lưu sẽ bị thay thế.",
+    `Xóa trắng toàn bộ ô nhập của nhóm “${groupLabel}” để soạn nội dung mới? 5 nhóm còn lại được giữ nguyên (chưa lưu vào hệ thống cho tới khi bạn bấm “Lưu thay đổi”).`,
   );
   if (!confirmed) return;
-  model.value = createDefaultLandingContent();
-  emit("notify", "Đã khôi phục nội dung mặc định. Bấm “Lưu thay đổi” để áp dụng.");
+
+  switch (activeGroup.value) {
+    case "hero":
+      model.value.hero = {
+        secondaryCtaText: "",
+        secondaryCtaHref: "",
+        metaPills: [],
+        bonusTags: [],
+        featureHighlights: [],
+      };
+      break;
+    case "painAndCauses":
+      model.value.painAndCauses = {
+        painEyebrow: "",
+        painTitle: "",
+        painCalloutLead: "",
+        painCalloutQuote: "",
+        painCalloutBody: "",
+        painPoints: [],
+        causesEyebrow: "",
+        causesTitle: "",
+        causesDescription: "",
+        causes: [],
+        quoteText: "",
+        quoteSource: "",
+      };
+      break;
+    case "connectedSpeech":
+      model.value.connectedSpeech = {
+        ...model.value.connectedSpeech,
+        eyebrow: "",
+        title: "",
+        description: "",
+        examples: [],
+      };
+      break;
+    case "authorAndFeedback":
+      model.value.authorAndFeedback = {
+        authorEyebrow: "",
+        authorTitle: "",
+        authorParagraphs: [],
+        authorQuoteText: "",
+        authorQuoteSource: "",
+        scienceTitle: "",
+        scienceDescription: "",
+        feedbackEyebrow: "",
+        feedbackTitle: "",
+        feedbackDescription: "",
+        feedbackItems: [],
+      };
+      break;
+    case "roadmapAndAudience":
+      model.value.roadmapAndAudience = {
+        roadmapEyebrow: "",
+        roadmapTitle: "",
+        roadmapDescription: "",
+        roadmapStages: [],
+        curveBadgeLabel: "",
+        curveHeading: "",
+        curveDescription: "",
+        curveTakeaway: "",
+        routineEyebrow: "",
+        routineTitle: "",
+        routineDescription: "",
+        routineSlots: [],
+        fiveMinutesLead: "",
+        fiveMinutesBody: "",
+        audienceEyebrow: "",
+        audienceTitle: "",
+        audienceGroups: [],
+        notSuitableTitle: "",
+        notSuitableReasons: [],
+      };
+      break;
+    case "bookContentAndGifts":
+      model.value.bookContentAndGifts = {
+        ...model.value.bookContentAndGifts,
+        chaptersEyebrow: "",
+        chaptersTitle: "",
+        chaptersDescription: "",
+        chapters: [],
+        previewTitle: "",
+        previewDescription: "",
+        previewIntroParagraphs: [],
+        previewHighlightsTitle: "",
+        previewHighlightsList: [],
+        previewSection11Title: "",
+        previewSection11Lead: "",
+        previewSection11ListIntro: "",
+        previewSection11Bullets: [],
+        previewSection11ClosingParagraphs: [],
+        previewGoalHeading: "",
+        previewGoalIntro: "",
+        previewGoalBullets: [],
+        previewSection12Title: "",
+        previewSection12Body: "",
+        previewSections: [],
+        previewFooterCtaText: "",
+        gifts: [],
+        bundleIncludedItems: [],
+        bundleDisplayPrice: "",
+        bundleDailyBreakdownNote: "",
+        bundleCtaText: "",
+        bundleCtaHref: "",
+      };
+      model.value.communityAndFinalCta = {
+        communityPerks: [],
+        finalCtaTitle: "",
+        finalCtaDescription: "",
+        finalCtaQuoteText: "",
+        finalCtaAuthorName: "",
+      };
+      break;
+  }
+
+  emit(
+    "notify",
+    `Đã xóa trắng nhóm “${groupLabel}” để bạn nhập mới. Bấm “Lưu thay đổi” để áp dụng hoặc F5 để hoàn tác.`,
+  );
 };
 
 // --- 1. Hero helpers ---
@@ -242,6 +371,16 @@ const removeRoadmapStage = (index: number) => {
     stage.stepNumber = idx + 1;
   });
 };
+const addRoutineSlot = () => {
+  model.value.roadmapAndAudience.routineSlots.push({
+    id: `slot-${Date.now()}`,
+    periodTitle: `Khung giờ ${model.value.roadmapAndAudience.routineSlots.length + 1}`,
+    activities: [""],
+  });
+};
+const removeRoutineSlot = (slotIndex: number) => {
+  model.value.roadmapAndAudience.routineSlots.splice(slotIndex, 1);
+};
 const addRoutineActivity = (slotIndex: number) => {
   model.value.roadmapAndAudience.routineSlots[slotIndex]?.activities.push("");
 };
@@ -268,7 +407,7 @@ const removeNotSuitableReason = (index: number) => {
   model.value.roadmapAndAudience.notSuitableReasons.splice(index, 1);
 };
 
-// --- 6. Chapters, Preview, Gifts, Bundle & Community/CTA helpers ---
+// --- 6. Chapters, Preview (Cha -> Con), Gifts, Bundle & Community/CTA helpers ---
 const addChapter = () => {
   const nextNum = model.value.bookContentAndGifts.chapters.length + 1;
   model.value.bookContentAndGifts.chapters.push({
@@ -276,6 +415,7 @@ const addChapter = () => {
     chapterNumber: formatTwoDigits(nextNum),
     title: "",
     summary: "",
+    subItems: [],
   });
 };
 const removeChapter = (index: number) => {
@@ -283,6 +423,55 @@ const removeChapter = (index: number) => {
   model.value.bookContentAndGifts.chapters.forEach((chapter, idx) => {
     chapter.chapterNumber = formatTwoDigits(idx + 1);
   });
+};
+const addChapterSubItem = (chapter: BookChapterItem) => {
+  if (!Array.isArray(chapter.subItems)) {
+    chapter.subItems = [];
+  }
+  chapter.subItems.push("");
+};
+const removeChapterSubItem = (chapter: BookChapterItem, subIndex: number) => {
+  chapter.subItems?.splice(subIndex, 1);
+};
+
+const previewSectionsList = computed<PreviewSectionItem[]>(() => {
+  if (!Array.isArray(model.value.bookContentAndGifts.previewSections)) {
+    model.value.bookContentAndGifts.previewSections = buildLegacyPreviewSections(
+      model.value.bookContentAndGifts,
+    );
+  }
+  return model.value.bookContentAndGifts.previewSections;
+});
+
+const addPreviewSection = () => {
+  const list = previewSectionsList.value;
+  const nextIndex = list.length + 1;
+  list.push({
+    id: `preview-sec-${Date.now()}`,
+    title: `1.${nextIndex} `,
+    lead: "",
+    listIntro: "",
+    bullets: [],
+    closingParagraphs: [],
+    calloutHeading: "",
+    calloutIntro: "",
+    calloutBullets: [],
+    isCollapsible: false,
+    expandLabel: `Đọc tiếp mục 1.${nextIndex}`,
+  });
+};
+const removePreviewSection = (index: number) => {
+  previewSectionsList.value.splice(index, 1);
+};
+const movePreviewSection = (index: number, direction: -1 | 1) => {
+  const list = previewSectionsList.value;
+  const targetIndex = index + direction;
+  if (targetIndex < 0 || targetIndex >= list.length) return;
+  const current = list[index];
+  const target = list[targetIndex];
+  if (!current || !target) return;
+  list[index] = target;
+  list[targetIndex] = current;
 };
 const addBonusGift = () => {
   const nextNum = model.value.bookContentAndGifts.gifts.length + 1;
@@ -405,10 +594,11 @@ const removeListItem = (list: string[], index: number) => {
         </div>
         <button
           type="button"
-          class="text-[11.5px] font-semibold text-[#B4531A] hover:underline cursor-pointer shrink-0"
-          @click="handleResetDefaults"
+          class="text-[11.5px] font-semibold text-[#B83232] hover:underline cursor-pointer shrink-0"
+          :title="`Xóa trắng toàn bộ ô nhập của riêng nhóm đang mở (${activeGroupMeta?.orderNumber}. ${activeGroupMeta?.title}) để soạn mới`"
+          @click="handleClearCurrentGroup"
         >
-          Mặc định
+          Xóa trắng nhóm
         </button>
       </div>
 
@@ -1223,17 +1413,41 @@ const removeListItem = (list: string[], index: number) => {
             class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px]"
           />
 
+          <div class="flex items-center justify-between pt-1">
+            <label class="text-[13px] font-bold text-[#1D2A2E]">
+              Các khung giờ trong ngày ({{ model.roadmapAndAudience.routineSlots.length }})
+            </label>
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-[8px] border border-dashed border-[#0B6E6E] bg-[#E3F1EF] text-[#0B6E6E] text-[12px] font-semibold cursor-pointer"
+              @click="addRoutineSlot"
+            >
+              + Thêm khung giờ
+            </button>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <div
               v-for="(slot, slotIndex) in model.roadmapAndAudience.routineSlots"
               :key="slot.id"
               class="p-3.5 rounded-[10px] border border-[#E5E0D7] bg-[#FAF7F2] space-y-2"
             >
-              <input
-                v-model="slot.periodTitle"
-                type="text"
-                class="w-full px-2.5 py-1.5 rounded-[8px] border border-[#D8D2C7] bg-white text-[13px] font-bold text-[#085454]"
-              />
+              <div class="flex items-center gap-1.5">
+                <input
+                  v-model="slot.periodTitle"
+                  type="text"
+                  placeholder="VD: Buổi sáng"
+                  class="flex-1 min-w-0 px-2.5 py-1.5 rounded-[8px] border border-[#D8D2C7] bg-white text-[13px] font-bold text-[#085454]"
+                />
+                <button
+                  type="button"
+                  class="px-2 py-1 rounded-[7px] text-[11.5px] font-semibold text-[#B83232] hover:bg-[#FBEAEA] cursor-pointer shrink-0"
+                  title="Xóa khung giờ này"
+                  @click="removeRoutineSlot(slotIndex)"
+                >
+                  Xóa
+                </button>
+              </div>
               <div
                 v-for="(_, actIndex) in slot.activities"
                 :key="`act-${slot.id}-${actIndex}`"
@@ -1439,6 +1653,40 @@ const removeListItem = (list: string[], index: number) => {
                 placeholder="Tóm tắt nội dung chương..."
                 class="w-full px-3 py-2 rounded-[8px] border border-[#D8D2C7] bg-white text-[12.5px]"
               />
+              <!-- Mục con bên trong chương (Cha -> Con) -->
+              <div class="pt-1.5 border-t border-[#ECE6DC] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11.5px] font-semibold text-[#4C5A60]">
+                    Mục con trong chương ({{ chapter.subItems?.length || 0 }})
+                  </span>
+                  <button
+                    type="button"
+                    class="text-[11.5px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer"
+                    @click="addChapterSubItem(chapter)"
+                  >
+                    + Thêm mục con
+                  </button>
+                </div>
+                <div
+                  v-for="(_, subIdx) in chapter.subItems || []"
+                  :key="`${chapter.id}-sub-${subIdx}`"
+                  class="flex items-center gap-1.5"
+                >
+                  <input
+                    v-model="chapter.subItems![subIdx]"
+                    type="text"
+                    placeholder="VD: 1.1 Mục nhỏ trong chương..."
+                    class="flex-1 px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12px]"
+                  />
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-[11.5px] font-semibold text-[#B83232] hover:bg-[#FBEAEA] rounded-[6px] cursor-pointer"
+                    @click="removeChapterSubItem(chapter, subIdx)"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1492,26 +1740,319 @@ const removeListItem = (list: string[], index: number) => {
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <input
-              v-model="model.bookContentAndGifts.previewSection12Title"
-              type="text"
-              placeholder="Tiêu đề mục 1.2"
-              class="px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px]"
-            />
+          <!-- Tóm tắt đầu chương (Trong chương này bạn sẽ biết) -->
+          <details class="rounded-[10px] border border-[#E5E0D7] bg-[#FAF7F2] p-3.5 space-y-2.5">
+            <summary class="text-[12.5px] font-bold text-[#1D2A2E] cursor-pointer select-none">
+              Hộp tóm tắt đầu chương ({{ model.bookContentAndGifts.previewHighlightsList.length }} ý)
+            </summary>
+            <div class="pt-2 space-y-2.5">
+              <div>
+                <label class="block text-[11.5px] font-semibold text-[#4C5A60] mb-1">
+                  Tiêu đề hộp tóm tắt
+                </label>
+                <input
+                  v-model="model.bookContentAndGifts.previewHighlightsTitle"
+                  type="text"
+                  placeholder="Trong chương này bạn sẽ biết"
+                  class="w-full px-3 py-2 rounded-[8px] border border-[#D8D2C7] bg-white text-[13px]"
+                />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11.5px] font-semibold text-[#4C5A60]">
+                    Danh sách ý chính
+                  </label>
+                  <button
+                    type="button"
+                    class="text-[11.5px] font-semibold text-[#0B6E6E] cursor-pointer"
+                    @click="addListItem(model.bookContentAndGifts.previewHighlightsList)"
+                  >
+                    + Thêm ý
+                  </button>
+                </div>
+                <div
+                  v-for="(_, index) in model.bookContentAndGifts.previewHighlightsList"
+                  :key="`preview-highlight-${index}`"
+                  class="flex items-center gap-2"
+                >
+                  <input
+                    v-model="model.bookContentAndGifts.previewHighlightsList[index]"
+                    type="text"
+                    class="flex-1 px-3 py-1.5 rounded-[8px] border border-[#D8D2C7] bg-white text-[12.5px]"
+                  />
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-[12px] font-semibold text-[#B83232] cursor-pointer"
+                    @click="removeListItem(model.bookContentAndGifts.previewHighlightsList, index)"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Các mục Cha -> Con của Đọc thử Chương 1 -->
+          <div class="space-y-3 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[13px] font-bold text-[#1D2A2E]">
+                  Các mục nội dung đọc thử — Cha → Con ({{ previewSectionsList.length }})
+                </p>
+                <p class="text-[11.5px] text-[#7A878D]">
+                  Thêm/xóa mục cha (VD: 1.1, 1.2, 1.3...) và thêm/xóa các dòng con, đoạn kết, khối Đích đến bên trong từng mục.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-[8px] border border-dashed border-[#0B6E6E] bg-[#E3F1EF] text-[#0B6E6E] text-[12px] font-semibold cursor-pointer"
+                @click="addPreviewSection"
+              >
+                + Thêm mục cha
+              </button>
+            </div>
+
+            <div
+              v-if="previewSectionsList.length === 0"
+              class="rounded-[10px] border border-dashed border-[#D8D2C7] bg-[#FAF7F2] px-4 py-3 text-[12.5px] text-[#5C6B70]"
+            >
+              Chưa có mục nội dung đọc thử nào. Bấm <strong>+ Thêm mục cha</strong> để tạo mục 1.1, 1.2...
+            </div>
+
+            <div
+              v-for="(sec, secIndex) in previewSectionsList"
+              :key="sec.id"
+              class="p-4 rounded-[12px] border border-[#D8D2C7] bg-[#FAF7F2] space-y-3"
+            >
+              <!-- Thanh điều khiển Mục cha -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E5E0D7]">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#0B6E6E] text-white text-[11.5px] font-bold">
+                    Mục cha #{{ secIndex + 1 }}
+                  </span>
+                  <label class="inline-flex items-center gap-1.5 text-[12px] text-[#4C5A60] cursor-pointer select-none">
+                    <input
+                      v-model="sec.isCollapsible"
+                      type="checkbox"
+                      class="w-3.5 h-3.5 accent-[#0B6E6E]"
+                    />
+                    <span>Thu gọn dưới nút “Đọc tiếp”</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    :disabled="secIndex === 0"
+                    class="px-2 py-1 rounded-[6px] border border-[#D8D2C7] bg-white text-[11.5px] font-semibold text-[#1D2A2E] cursor-pointer disabled:opacity-40"
+                    title="Đưa lên trên"
+                    @click="movePreviewSection(secIndex, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    :disabled="secIndex === previewSectionsList.length - 1"
+                    class="px-2 py-1 rounded-[6px] border border-[#D8D2C7] bg-white text-[11.5px] font-semibold text-[#1D2A2E] cursor-pointer disabled:opacity-40"
+                    title="Đưa xuống dưới"
+                    @click="movePreviewSection(secIndex, 1)"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="px-2.5 py-1 rounded-[7px] text-[12px] font-semibold text-[#B83232] hover:bg-[#FBEAEA] cursor-pointer"
+                    @click="removePreviewSection(secIndex)"
+                  >
+                    Xóa mục cha
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nhãn nút mở rộng nếu bật Thu gọn -->
+              <div v-if="sec.isCollapsible">
+                <label class="block text-[11.5px] font-semibold text-[#4C5A60] mb-1">
+                  Chữ trên nút mở rộng
+                </label>
+                <input
+                  v-model="sec.expandLabel"
+                  type="text"
+                  placeholder="VD: Đọc tiếp mục 1.2"
+                  class="w-full px-3 py-1.5 rounded-[8px] border border-[#D8D2C7] bg-white text-[12.5px]"
+                />
+              </div>
+
+              <!-- Tiêu đề & Nội dung chính mục cha -->
+              <div>
+                <label class="block text-[11.5px] font-semibold text-[#4C5A60] mb-1">
+                  Tiêu đề mục cha
+                </label>
+                <input
+                  v-model="sec.title"
+                  type="text"
+                  placeholder="VD: 1.1 Cuốn sách này sẽ giúp bạn đạt được điều gì?"
+                  class="w-full px-3 py-2 rounded-[8px] border border-[#D8D2C7] bg-white text-[13px] font-semibold"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11.5px] font-semibold text-[#4C5A60] mb-1">
+                  Đoạn dẫn / Nội dung chính
+                </label>
+                <textarea
+                  v-model="sec.lead"
+                  rows="3"
+                  placeholder="Nhập đoạn văn chính của mục này..."
+                  class="w-full px-3 py-2 rounded-[8px] border border-[#D8D2C7] bg-white text-[12.5px]"
+                />
+              </div>
+
+              <!-- Mục con: Danh sách gạch đầu dòng -->
+              <div class="p-3 rounded-[9px] border border-[#E5E0D7] bg-white/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11.5px] font-bold text-[#1D2A2E]">
+                    Danh sách gạch đầu dòng — Mục con ({{ sec.bullets.length }})
+                  </label>
+                  <button
+                    type="button"
+                    class="text-[11.5px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer"
+                    @click="addListItem(sec.bullets)"
+                  >
+                    + Thêm dòng con
+                  </button>
+                </div>
+                <input
+                  v-if="sec.bullets.length > 0 || (sec.listIntro && sec.listIntro.trim())"
+                  v-model="sec.listIntro"
+                  type="text"
+                  placeholder="Câu dẫn danh sách (VD: Bạn sẽ học được những kỹ thuật cụ thể để:)"
+                  class="w-full px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12px]"
+                />
+                <div
+                  v-for="(_, bIndex) in sec.bullets"
+                  :key="`${sec.id}-bullet-${bIndex}`"
+                  class="flex items-center gap-2"
+                >
+                  <input
+                    v-model="sec.bullets[bIndex]"
+                    type="text"
+                    placeholder="Nội dung gạch đầu dòng..."
+                    class="flex-1 px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12.5px]"
+                  />
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-[11.5px] font-semibold text-[#B83232] cursor-pointer"
+                    @click="removeListItem(sec.bullets, bIndex)"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mục con: Các đoạn kết -->
+              <div class="p-3 rounded-[9px] border border-[#E5E0D7] bg-white/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11.5px] font-bold text-[#1D2A2E]">
+                    Các đoạn kết bổ sung ({{ sec.closingParagraphs.length }})
+                  </label>
+                  <button
+                    type="button"
+                    class="text-[11.5px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer"
+                    @click="addListItem(sec.closingParagraphs)"
+                  >
+                    + Thêm đoạn kết
+                  </button>
+                </div>
+                <div
+                  v-for="(_, pIndex) in sec.closingParagraphs"
+                  :key="`${sec.id}-closing-${pIndex}`"
+                  class="flex items-start gap-2"
+                >
+                  <textarea
+                    v-model="sec.closingParagraphs[pIndex]"
+                    rows="2"
+                    placeholder="Nội dung đoạn kết..."
+                    class="flex-1 px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12.5px]"
+                  />
+                  <button
+                    type="button"
+                    class="px-2 py-1 text-[11.5px] font-semibold text-[#B83232] cursor-pointer"
+                    @click="removeListItem(sec.closingParagraphs, pIndex)"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mục con: Khối nhấn mạnh / Đích đến (tùy chọn) -->
+              <details
+                :open="Boolean((sec.calloutHeading && sec.calloutHeading.trim()) || sec.calloutBullets.length > 0)"
+                class="rounded-[9px] border border-[#CBE0DC] bg-[#F4FAF8] p-3 space-y-2"
+              >
+                <summary class="text-[12px] font-bold text-[#0B6E6E] cursor-pointer select-none">
+                  Khối nhấn mạnh / Đích đến trong mục này ({{ sec.calloutBullets.length }} ý)
+                </summary>
+                <div class="pt-2 space-y-2">
+                  <input
+                    v-model="sec.calloutHeading"
+                    type="text"
+                    placeholder="Tiêu đề khối nhấn mạnh (VD: Đích đến của cuốn sách này — để trống nếu không dùng)"
+                    class="w-full px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12.5px] font-semibold"
+                  />
+                  <textarea
+                    v-model="sec.calloutIntro"
+                    rows="2"
+                    placeholder="Đoạn dẫn khối nhấn mạnh..."
+                    class="w-full px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12px]"
+                  />
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11.5px] font-semibold text-[#4C5A60]">
+                        Danh sách ý mục tiêu ({{ sec.calloutBullets.length }})
+                      </span>
+                      <button
+                        type="button"
+                        class="text-[11.5px] font-semibold text-[#0B6E6E] hover:underline cursor-pointer"
+                        @click="addListItem(sec.calloutBullets)"
+                      >
+                        + Thêm mục tiêu
+                      </button>
+                    </div>
+                    <div
+                      v-for="(_, gIndex) in sec.calloutBullets"
+                      :key="`${sec.id}-callout-${gIndex}`"
+                      class="flex items-center gap-2"
+                    >
+                      <input
+                        v-model="sec.calloutBullets[gIndex]"
+                        type="text"
+                        placeholder="Nội dung mục tiêu..."
+                        class="flex-1 px-2.5 py-1.5 rounded-[7px] border border-[#D8D2C7] bg-white text-[12.5px]"
+                      />
+                      <button
+                        type="button"
+                        class="px-2 py-1 text-[11.5px] font-semibold text-[#B83232] cursor-pointer"
+                        @click="removeListItem(sec.calloutBullets, gIndex)"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <label class="block text-[11.5px] font-semibold text-[#4C5A60] mb-1">
+              Chữ nút CTA sau phần đọc thử
+            </label>
             <input
               v-model="model.bookContentAndGifts.previewFooterCtaText"
               type="text"
               placeholder="Chữ nút CTA sau đọc thử"
-              class="px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px]"
+              class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[13px]"
             />
           </div>
-          <textarea
-            v-model="model.bookContentAndGifts.previewSection12Body"
-            rows="3"
-            placeholder="Nội dung mục 1.2..."
-            class="w-full px-3 py-2 rounded-[9px] border border-[#D8D2C7] bg-white text-[12.5px]"
-          />
         </div>
 
         <!-- 2 Quà tặng & Trọn bộ nhận được -->

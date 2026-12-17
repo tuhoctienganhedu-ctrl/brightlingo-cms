@@ -67,6 +67,8 @@ export interface Course {
   originalPrice?: number;
   discount_percent?: number;
   discountPercent?: number;
+  promo_label?: string;
+  promoLabel?: string;
   description?: string;
   tag_badge?: string;
   tagBadge?: string;
@@ -117,6 +119,8 @@ export interface CreateCourseDto {
   price: number;
   original_price?: number;
   originalPrice?: number;
+  promo_label?: string;
+  promoLabel?: string;
   description?: string;
   tag_badge?: string;
   tagBadge?: string;

@@ -57,6 +57,21 @@ export interface BookChapterItem {
   chapterNumber: string;
   title: string;
   summary: string;
+  subItems?: string[];
+}
+
+export interface PreviewSectionItem {
+  id: string;
+  title: string;
+  lead: string;
+  listIntro?: string;
+  bullets: string[];
+  closingParagraphs: string[];
+  calloutHeading?: string;
+  calloutIntro?: string;
+  calloutBullets: string[];
+  isCollapsible?: boolean;
+  expandLabel?: string;
 }
 
 export interface BonusGiftItem {
@@ -169,6 +184,7 @@ export interface LandingContentConfig {
     previewExpandLabel: string;
     previewSection12Title: string;
     previewSection12Body: string;
+    previewSections?: PreviewSectionItem[];
     previewFooterPrompt: string;
     previewFooterCtaText: string;
     previewFooterCtaHref: string;
